@@ -131,7 +131,7 @@ export function RequestForm({
                 onChange={(event) => set("pickupTime", event.target.value)}
               />
             </div>
-            <div className="field field--wide">
+            <div className="field">
               <label htmlFor="brief-area">Area</label>
               <input
                 id="brief-area"
@@ -139,6 +139,18 @@ export function RequestForm({
                 value={fields.area}
                 onChange={(event) => set("area", event.target.value)}
               />
+            </div>
+            <div className="field">
+              <label htmlFor="brief-fulfillment">How you will get it</label>
+              <select
+                id="brief-fulfillment"
+                value={fields.fulfillment}
+                onChange={(event) => set("fulfillment", event.target.value as BriefFields["fulfillment"])}
+              >
+                <option value="">Choose one</option>
+                <option value="pickup">Pickup at the bakery</option>
+                <option value="delivery">Delivery (not offered here)</option>
+              </select>
             </div>
           </div>
 

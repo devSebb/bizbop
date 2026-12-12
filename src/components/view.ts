@@ -65,7 +65,7 @@ export type LeadView = {
 export type ResearchView =
   | { state: "idle" }
   | { state: "loading" }
-  | { state: "results"; leads: LeadView[] }
+  | { state: "results"; leads: LeadView[]; note: string | null }
   | { state: "error"; message: string };
 
 // Form state stays as text until the buyer confirms. The engine parses and validates it.
@@ -77,6 +77,8 @@ export type BriefFields = {
   area: string;
   wantsCake: boolean;
   wantsFlowers: boolean;
+  // Empty means not chosen yet. Delivery is kept as asked and never turned into pickup.
+  fulfillment: "pickup" | "delivery" | "";
 };
 
 export type ParseView = {

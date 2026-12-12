@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { Art } from "@/components/shared/illustrations";
 import type { ReviewView } from "@/components/view";
 
@@ -10,6 +10,7 @@ type BundleReviewProps = {
   notice: string | null;
   // When set, requesting and budget edits are off and this sentence says why.
   locked: string | null;
+  budgetError: string | null;
   onEdit: () => void;
   onRequest: () => void;
   onBudget: (budget: string) => void;
@@ -21,9 +22,22 @@ const titles: Record<ReviewView["status"], string> = {
   ready: "Both shops approved this proposal",
 };
 
-export function BundleReview({ view, notice, locked, onEdit, onRequest, onBudget }: BundleReviewProps) {
+export function BundleReview({
+  view,
+  notice,
+  locked,
+  budgetError,
+  onEdit,
+  onRequest,
+  onBudget,
+}: BundleReviewProps) {
   const { proposal, status } = view;
   const [budget, setBudget] = useState(view.budget);
+
+  // Follow the confirmed budget when a new version arrives.
+  useEffect(() => {
+    setBudget(view.budget);
+  }, [view.budget]);
 
   const submitBudget = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -90,6 +104,9 @@ export function BundleReview({ view, notice, locked, onEdit, onRequest, onBudget
               <button type="submit" className="button button--quiet button--small">
                 Update budget
               </button>
+              <p className="form-error" role="alert">
+                {budgetError ?? ""}
+              </p>
             </form>
           )}
         </div>

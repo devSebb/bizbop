@@ -1182,16 +1182,31 @@ select {
   background: var(--color-error-surface);
 }
 
-/* Screen gallery */
-
-.gallery {
-  gap: var(--space-8);
-  align-content: start;
+.field select {
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: 1.5px solid var(--color-border-field);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
 }
 
-.gallery > section {
-  display: grid;
-  gap: var(--space-4);
+.form-error {
+  flex-basis: 100%;
+  color: var(--color-error);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.form-error:empty {
+  display: none;
+}
+
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
 }
 
 /* Projector and desktop */

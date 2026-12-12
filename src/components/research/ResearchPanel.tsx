@@ -25,6 +25,7 @@ export function ResearchPanel({ research }: { research: ResearchView }) {
         {research.state === "results" && leads.length > 0
           ? `${leads.length} public ${leads.length === 1 ? "listing" : "listings"} to check. None is a participating shop.`
           : null}
+        {research.state === "results" && leads.length > 0 && research.note ? ` ${research.note}` : null}
       </p>
 
       {leads.length > 0 ? (

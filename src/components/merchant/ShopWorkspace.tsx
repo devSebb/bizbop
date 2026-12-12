@@ -8,6 +8,7 @@ type ShopWorkspaceProps = {
   view: ShopView;
   // When set, decisions and term edits are off and this sentence says why.
   locked: string | null;
+  problem: string | null;
   onApprove: () => void;
   onDecline: () => void;
   onSaveOffer: (offerId: string, draft: OfferDraft) => void;
@@ -97,7 +98,7 @@ function OfferTerms({
 
 // One shared review surface for both shops. It only ever receives its own shop's terms,
 // so a minimum payout is never rendered in the buyer view or in the other shop's view.
-export function ShopWorkspace({ view, locked, onApprove, onDecline, onSaveOffer }: ShopWorkspaceProps) {
+export function ShopWorkspace({ view, locked, problem, onApprove, onDecline, onSaveOffer }: ShopWorkspaceProps) {
   const { request } = view;
 
   return (
@@ -162,6 +163,10 @@ export function ShopWorkspace({ view, locked, onApprove, onDecline, onSaveOffer 
           />
         ))}
       </ul>
+
+      <p className="form-error" role="alert">
+        {problem ?? ""}
+      </p>
 
       <h2 className="subhead">Your part of the handoff</h2>
       <p className="handoff">{view.responsibility}</p>
