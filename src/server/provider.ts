@@ -4,12 +4,17 @@ import { z } from "zod";
 
 export class Unavailable extends Error {}
 
+export function requireClaude() {
+  const apiKey = process.env.ANTHROPIC_API_KEY?.trim();
+  const model = process.env.ANTHROPIC_MODEL?.trim();
+  if (!apiKey || !model) throw new Unavailable("Claude is unavailable. Use manual entry.");
+  return { apiKey, model };
+}
+
 export async function structured<T extends z.ZodType>(
   schema: T, system: string, data: unknown, signal: AbortSignal,
 ): Promise<z.output<T>> {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  const model = process.env.ANTHROPIC_MODEL;
-  if (!apiKey || !model) throw new Unavailable("Claude is unavailable. Use manual entry.");
+  const { apiKey, model } = requireClaude();
   const client = new Anthropic({ apiKey, maxRetries: 0 });
   const message = await client.messages.parse({
     model, max_tokens: 1200, system,

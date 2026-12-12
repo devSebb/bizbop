@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { parseMoney, type Discovery } from "@/lib/contracts";
 import { usd } from "@/lib/agent";
-import { structured, Unavailable } from "./provider";
+import { requireClaude, structured, Unavailable } from "./provider";
 
 type Page = { url: string; name: string; retrievedAt: string; text: string; basis: "extract" | "search" };
 const clean = (s: string) => s.replace(/\s+/g, " ").trim();
@@ -12,7 +12,7 @@ const result = z.object({
 const response = z.object({ results: z.array(result) });
 
 async function tavily(endpoint: "search" | "extract", data: object, signal: AbortSignal) {
-  const key = process.env.TAVILY_API_KEY;
+  const key = process.env.TAVILY_API_KEY?.trim();
   if (!key) throw new Unavailable("Tavily is unavailable. Continue with the saved request.");
   const res = await fetch("https://api.tavily.com/" + endpoint, {
     method: "POST", cache: "no-store", signal,
@@ -62,6 +62,8 @@ function quotedPrice(excerpt: string, raw: string | null) {
 }
 
 export async function discover(input: Discovery, signal: AbortSignal) {
+  // Avoid spending a search when we cannot classify the results.
+  requireClaude();
   const product = input.category === "flowers" ? "wrapped bouquet florist" : "birthday cake bakery";
   const sources = await pages("Austin TX " + product + " shop price local pickup", signal);
   if (!sources.length) return { leads: [], state: "empty" };

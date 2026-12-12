@@ -79,5 +79,5 @@ export function parseBriefFields(fields: {
 export const discoverSchema = z.object({
   category: z.enum(["cake", "flowers"]), area: z.literal("East Austin"),
   date: day, pickupTime: time, maxItemCents: positive, guests: positive.optional(),
-}).strict();
+}).strict().refine(data => data.category === "cake" || data.guests === undefined);
 export type Discovery = z.infer<typeof discoverSchema>;
