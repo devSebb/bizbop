@@ -1,0 +1,454 @@
+/*
+ * Customer account extras: sample sections under the storefront.
+ * Every class here starts with cx- so nothing collides with the shared styles.
+ * Colors, spacing, radius and type come from the tokens in globals.css.
+ */
+
+.cx {
+  display: grid;
+  gap: var(--space-6);
+  margin-top: var(--space-7);
+  min-width: 0;
+}
+
+.cx > section {
+  min-width: 0;
+}
+
+/* Shared bits */
+
+.cx-title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
+.cx-subtitle {
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.cx-sample {
+  letter-spacing: 0.02em;
+}
+
+.cx-muted {
+  color: var(--color-text-muted);
+}
+
+.cx-small {
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+}
+
+.cx-intro {
+  max-width: 60ch;
+  margin-top: calc(var(--space-2) * -1);
+  font-size: var(--text-sm);
+}
+
+/* 1. Your celebration */
+
+.card.cx-plan {
+  gap: var(--space-5);
+  border-color: var(--color-border-positive);
+  background: var(--color-surface-positive);
+}
+
+.cx-plan-body {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.cx-plan-summary {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+
+.cx-occasion {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  line-height: var(--leading-tight);
+  letter-spacing: -0.02em;
+}
+
+.cx-facts {
+  display: grid;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
+}
+
+.cx-fact {
+  display: grid;
+  grid-template-columns: minmax(5.5rem, auto) 1fr;
+  gap: var(--space-3);
+  align-items: baseline;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.cx-fact dt {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-eyebrow);
+  text-transform: uppercase;
+}
+
+.cx-fact dd {
+  margin: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cx-plan-steps {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+}
+
+.cx-steps {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.cx-step {
+  display: grid;
+  grid-template-columns: 5.25rem 1fr;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.cx-step + .cx-step {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.cx-step-state {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  gap: var(--space-1);
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.cx-step--done .cx-step-state {
+  background: var(--color-surface-positive);
+  color: var(--color-success);
+}
+
+.cx-step--next .cx-step-state {
+  background: var(--peach);
+  color: var(--plum);
+}
+
+.cx-step--later .cx-step-state {
+  border: 1px solid var(--color-border-strong);
+  color: var(--color-text-muted);
+}
+
+.cx-step-symbol {
+  font-size: 0.95em;
+  line-height: 1;
+}
+
+.cx-step-text {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.cx-step-label {
+  font-weight: 600;
+  line-height: var(--leading-snug);
+}
+
+/* 2. Add more from the block */
+
+.cx-block {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.cx-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-4);
+}
+
+.card.cx-addon {
+  gap: var(--space-3);
+  grid-template-rows: auto auto 1fr auto;
+  background: var(--color-surface-raised);
+}
+
+.cx-addon-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.cx-tile {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.25rem;
+  height: 3.25rem;
+  border-radius: var(--radius-md);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--plum);
+}
+
+.cx-tile--peach {
+  background: var(--peach);
+}
+
+.cx-tile--sage {
+  background: var(--sage);
+}
+
+.cx-tile--plum {
+  background: var(--plum);
+  color: var(--peach);
+}
+
+.cx-tile--pale {
+  background: var(--sage-pale);
+  box-shadow: inset 0 0 0 1px var(--color-border-positive);
+}
+
+.cx-tile--warm {
+  background: var(--color-art-warm);
+  box-shadow: inset 0 0 0 1px var(--color-border);
+}
+
+.cx-addon-name {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.cx-addon-item {
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+  letter-spacing: -0.01em;
+}
+
+.cx-addon-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.cx-price {
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.cx-soon {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.6rem;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-sunken);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+/* 3. Your past pickups */
+
+.cx-orders {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.cx-order {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+}
+
+.cx-order-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+}
+
+.cx-order-date {
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.cx-order-total {
+  font-weight: 700;
+}
+
+.cx-order-occasion {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.cx-lines {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-size: var(--text-sm);
+}
+
+.cx-line {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.cx-line-price {
+  flex: none;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.cx-order-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.cx-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0.15rem 0.6rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-positive);
+  color: var(--color-success);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+
+.cx-status-symbol {
+  line-height: 1;
+}
+
+/* 4. Saved shops */
+
+.cx-shops {
+  display: grid;
+}
+
+.cx-shop {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+}
+
+.cx-shop + .cx-shop {
+  border-top: 1px solid var(--color-border);
+}
+
+.cx-shop:first-child {
+  padding-top: 0;
+}
+
+.cx-shop:last-child {
+  padding-bottom: 0;
+}
+
+.cx-shop-text {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.cx-shop-name {
+  font-weight: 700;
+  line-height: var(--leading-snug);
+}
+
+.cx-shop-why {
+  margin-top: var(--space-1);
+}
+
+/* Layout */
+
+@media (min-width: 40rem) {
+  .cx-plan-body {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+
+  .cx-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 56rem) {
+  .cx {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    align-items: start;
+  }
+
+  .cx-plan,
+  .cx-block {
+    grid-column: 1 / -1;
+  }
+
+  .cx-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Product photo at the top of a sample listing */
+.cx-photo {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-md);
+  background: var(--color-art-cool);
+}
+
+.cx-photo img {
+  object-fit: cover;
+  transition: scale var(--motion-slow, 360ms) var(--ease-out);
+}
+
+.cx-addon:hover .cx-photo img {
+  scale: 1.05;
+}

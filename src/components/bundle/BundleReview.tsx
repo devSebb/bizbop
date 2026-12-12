@@ -14,6 +14,8 @@ type BundleReviewProps = {
   onEdit: () => void;
   onRequest: () => void;
   onBudget: (budget: string) => void;
+  // Tells the page when the budget on screen differs from the confirmed one.
+  onBudgetEdited?: (edited: boolean) => void;
 };
 
 const titles: Record<ReviewView["status"], string> = {
@@ -30,6 +32,7 @@ export function BundleReview({
   onEdit,
   onRequest,
   onBudget,
+  onBudgetEdited,
 }: BundleReviewProps) {
   const { proposal, status } = view;
   const [budget, setBudget] = useState(view.budget);
@@ -41,6 +44,13 @@ export function BundleReview({
 
   // An edited but un-applied budget means the terms on screen are not the confirmed terms.
   const dirty = locked === null && budget.trim() !== view.budget;
+
+  useEffect(() => {
+    onBudgetEdited?.(dirty);
+    return () => onBudgetEdited?.(false);
+    // Only the edited state matters, not the identity of the callback.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dirty]);
 
   const submitBudget = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -119,6 +129,7 @@ export function BundleReview({
               <p className="form-error" role="alert">
                 {budgetError ?? ""}
               </p>
+              <p className="explain">Change the budget to see what else fits. A new match needs a new request.</p>
             </form>
           )}
         </div>
@@ -147,8 +158,8 @@ export function BundleReview({
 
           {dirty ? (
             <p className="summary-state" role="status">
-              <strong>Budget edited, not applied.</strong> Update the budget or undo the change. Requests, decisions
-              and the pickup summary are hidden until then.
+              <strong>Budget edited, not applied.</strong> Update the budget or undo the change. The request button
+              and the shops’ decisions are hidden until then.
             </p>
           ) : null}
 
@@ -188,7 +199,7 @@ export function BundleReview({
 
           {!dirty && status === "pending" ? (
             <p className="summary-state" role="status">
-              Requested. Waiting for both shops to approve this version.
+              Requested. Each shop now reviews this exact version. You will see their answers here.
             </p>
           ) : null}
 

@@ -216,7 +216,7 @@ export function businessView(w: Workspace, today: string, shop: ShopId, hasLead 
   });
 
   const needed: string[] = [];
-  if (shop === "bakery" && own.some((o) => cost(o) === null)) needed.push("Your cost per cake, so your agent can show what you keep.");
+  if (shop === "bakery" && own.some((o) => cost(o) === null)) needed.push("Your cost per cake, so your agent can show what you keep. Add it under Inventory and terms with Edit.");
   if (shop === "florist" && own.some((o) => cost(o) === null)) needed.push("Bouquet costs. Your agent will not quote without them.");
   if (opportunity?.stage === "needs_you" && opportunity.canDecide) needed.push("Your decision on this version.");
   if (requested && mine && !partnerDecided && !declined) needed.push(`${shops[partnerId]}'s decision.`);

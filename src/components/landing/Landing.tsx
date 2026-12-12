@@ -1,7 +1,9 @@
+import Image from "next/image";
 import Link from "next/link";
 import { accountIds, accounts, disclosure } from "@/components/accounts";
 import { formatCents, formatTime } from "@/components/format";
 import { businesses } from "@/components/landing/showcase";
+import { samplePhotos } from "@/components/sample/photos";
 import { Art, type ArtName } from "@/components/shared/illustrations";
 import { offersFor } from "@/lib/bundle";
 import { austinToday, makeDemo, sampleBrief, shops } from "@/lib/fixtures";
@@ -121,6 +123,19 @@ export function Landing() {
           </div>
         </section>
 
+        {/* A slow strip of the shops on the block. Decorative: the same names are listed below. */}
+        <div className="ticker" aria-hidden="true">
+          <ul className="ticker-track">
+            {[...businesses, ...businesses].map((business, index) => (
+              <li key={`${business.id}-${index}`}>
+                <span className="ticker-dot" />
+                {business.name}
+                <span className="ticker-kind">{business.kind}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
         <section id="how" className="band" aria-labelledby="how-title">
           <p className="eyebrow">How it works</p>
           <h2 id="how-title" className="section-title">
@@ -224,6 +239,18 @@ export function Landing() {
           <ul className="shop-grid">
             {businesses.map((business) => (
               <li key={business.id} className={`shop-card${business.shopId ? " shop-card--open" : ""}`}>
+                <div className="shop-card-photo">
+                  {business.shopId ? (
+                    <Art name={business.shopId === "bakery" ? "cake" : "garden"} decorative />
+                  ) : samplePhotos[business.id] ? (
+                    <Image
+                      src={samplePhotos[business.id]!.src}
+                      alt=""
+                      fill
+                      sizes="(min-width: 56rem) 17rem, (min-width: 40rem) 50vw, 100vw"
+                    />
+                  ) : null}
+                </div>
                 <p className="shop-card-kind">{business.kind}</p>
                 <h3>{business.name}</h3>
                 <p className="shop-card-blurb">{business.blurb}</p>

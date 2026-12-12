@@ -7,6 +7,10 @@ import "@fontsource-variable/fraunces/opsz-italic.css";
 import "@fontsource-variable/dm-sans/index.css";
 import "./globals.css";
 import "./landing.css";
+import "./guide.css";
+import "./customer-extras.css";
+import "./pipeline.css";
+import "./shop-extras.css";
 
 export const metadata: Metadata = {
   title: "BizBop",

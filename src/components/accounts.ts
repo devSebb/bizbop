@@ -21,6 +21,10 @@ export type Account = {
   pitch: string;
   // What this account can see, in plain words, for the picker.
   sees: string;
+  // One sentence about the person, shown at the top of their account.
+  about: string;
+  // What they can do in their account, in one sentence.
+  can: string;
   // Accent used for the avatar only.
   tone: "peach" | "sage" | "plum";
 };
@@ -35,6 +39,8 @@ export const accounts: Record<AccountId, Account> = {
     area: "East Austin",
     pitch: "Planning a birthday for 12 and ordering a cake from Pecan Porch Bakes.",
     sees: "Shop offers, her own request and the proposal both shops review.",
+    about: "Maya is planning her sister Lena’s 30th birthday and wants a cake and flowers without making two trips.",
+    can: "Here you order the cake, add flowers from a neighboring shop and follow both shops’ answers.",
     tone: "peach",
   },
   bakery: {
@@ -46,6 +52,8 @@ export const accounts: Record<AccountId, Account> = {
     area: "East Austin",
     pitch: "Celebration cakes with pickup on East Cesar Chavez. Wants to offer flowers without stocking them.",
     sees: "Her own cake terms, minimum payout and the requests that involve the bakery.",
+    about: "Rosa bakes celebration cakes to order. She wants to offer flowers with her cakes without stocking them.",
+    can: "Here you answer requests that include your cake and set your stock, minimum payout and cost.",
     tone: "sage",
   },
   florist: {
@@ -57,6 +65,8 @@ export const accounts: Record<AccountId, Account> = {
     area: "East Austin",
     pitch: "Wrapped bouquets from a small studio. Has spare capacity and a minimum he needs to keep per bouquet.",
     sees: "His own goal, private costs, bouquet stock and the opportunities his agent brings back.",
+    about: "Theo makes wrapped bouquets in a small studio near the bakery. He has spare capacity and a minimum he needs to keep on every bouquet.",
+    can: "Here you answer referrals, set your goal and terms, and let your agent look for new partner shops.",
     tone: "plum",
   },
 };
