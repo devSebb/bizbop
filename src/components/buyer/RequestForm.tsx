@@ -1,5 +1,5 @@
 import type { FormEvent } from "react";
-import type { BriefFields } from "@/components/view";
+import type { BriefFields, ParseView } from "@/components/view";
 
 type RequestFormProps = {
   text: string;
@@ -7,9 +7,13 @@ type RequestFormProps = {
   exampleText: string;
   // "Confirm details" once the engine uses them. The preview names what it really does.
   confirmLabel: string;
+  parse: ParseView;
+  // Facts the engine still needs or cannot support, in its own words.
+  problems: string[];
   onText: (text: string) => void;
   onFields: (fields: BriefFields) => void;
   onUseExample: () => void;
+  onParse: () => void;
   onConfirm: () => void;
   onBack: () => void;
 };
@@ -21,9 +25,12 @@ export function RequestForm({
   fields,
   exampleText,
   confirmLabel,
+  parse,
+  problems,
   onText,
   onFields,
   onUseExample,
+  onParse,
   onConfirm,
   onBack,
 }: RequestFormProps) {
@@ -62,6 +69,24 @@ export function RequestForm({
               Use the example
             </button>
           </div>
+
+          {parse.available ? (
+            <div className="parse">
+              <button
+                type="button"
+                className="button button--small"
+                onClick={onParse}
+                disabled={parse.state === "loading" || text.trim() === ""}
+              >
+                {parse.state === "loading" ? "Reading…" : "Fill the details from my words"}
+              </button>
+              <p className={parse.state === "error" ? "parse-status parse-status--error" : "parse-status"} role="status">
+                {parse.state === "loading" ? "Claude is reading your request." : null}
+                {parse.state === "error" ? `${parse.message ?? "That did not work."} You can fill the details in yourself.` : null}
+                {parse.state === "idle" && parse.question ? parse.question : null}
+              </p>
+            </div>
+          ) : null}
         </div>
 
         <fieldset className="details">
@@ -136,6 +161,16 @@ export function RequestForm({
             </label>
           </div>
         </fieldset>
+
+        <div role="status">
+          {problems.length > 0 ? (
+            <ul className="problems">
+              {problems.map((problem) => (
+                <li key={problem}>{problem}</li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
 
         <div className="actions">
           <button type="submit" className="button">

@@ -1,54 +1,174 @@
+"use client";
+
+import { type FormEvent, useState } from "react";
 import { Art } from "@/components/shared/illustrations";
-import type { ShopView } from "@/components/view";
+import type { OfferDraft, ShopOfferView, ShopView } from "@/components/view";
+
+type ShopWorkspaceProps = {
+  view: ShopView;
+  // When set, decisions and term edits are off and this sentence says why.
+  locked: string | null;
+  onApprove: () => void;
+  onDecline: () => void;
+  onSaveOffer: (offerId: string, draft: OfferDraft) => void;
+};
+
+function OfferTerms({
+  offer,
+  locked,
+  onSave,
+}: {
+  offer: ShopOfferView;
+  locked: boolean;
+  onSave: (draft: OfferDraft) => void;
+}) {
+  const [draft, setDraft] = useState<OfferDraft>({
+    units: offer.unitsValue,
+    minimum: offer.minimumValue,
+    handoff: offer.handoff,
+  });
+
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    onSave(draft);
+  };
+
+  return (
+    <li className="term">
+      <div className="art-frame art-frame--small">
+        <Art name={offer.art} decorative />
+      </div>
+      <div className="term-body">
+        <p className="term-name">{offer.name}</p>
+        <dl className="term-facts">
+          <div>
+            <dt>Price</dt>
+            <dd>{offer.price}</dd>
+          </div>
+          <div>
+            <dt>Your minimum payout</dt>
+            <dd>{offer.minimum}</dd>
+          </div>
+          <div>
+            <dt>Units</dt>
+            <dd>{offer.units}</dd>
+          </div>
+        </dl>
+
+        {locked ? null : (
+          <form className="term-form" onSubmit={submit}>
+            <div className="field">
+              <label htmlFor={`units-${offer.id}`}>Available units</label>
+              <input
+                id={`units-${offer.id}`}
+                inputMode="numeric"
+                autoComplete="off"
+                value={draft.units}
+                onChange={(event) => setDraft({ ...draft, units: event.target.value })}
+              />
+            </div>
+            <div className="field">
+              <label htmlFor={`minimum-${offer.id}`}>Minimum payout (USD)</label>
+              <input
+                id={`minimum-${offer.id}`}
+                inputMode="decimal"
+                autoComplete="off"
+                value={draft.minimum}
+                onChange={(event) => setDraft({ ...draft, minimum: event.target.value })}
+              />
+            </div>
+            <label className="check">
+              <input
+                type="checkbox"
+                checked={draft.handoff}
+                onChange={(event) => setDraft({ ...draft, handoff: event.target.checked })}
+              />
+              <span>Handoff confirmed</span>
+            </label>
+            <button type="submit" className="button button--quiet button--small">
+              Save terms
+            </button>
+          </form>
+        )}
+      </div>
+    </li>
+  );
+}
 
 // One shared review surface for both shops. It only ever receives its own shop's terms,
 // so a minimum payout is never rendered in the buyer view or in the other shop's view.
-export function ShopWorkspace({ view }: { view: ShopView }) {
+export function ShopWorkspace({ view, locked, onApprove, onDecline, onSaveOffer }: ShopWorkspaceProps) {
+  const { request } = view;
+
   return (
     <section className="shop" aria-labelledby="shop-title">
       <p className="eyebrow">
         {view.shop} · {view.place}
       </p>
       <h1 id="shop-title" tabIndex={-1} className="section-title">
-        Waiting for the buyer
+        {view.headline}
       </h1>
-      <p className="lede">
-        No request has been sent to this shop yet. When a buyer asks for the bundle, the proposal appears here for you
-        to approve or decline.
-      </p>
+      <p className="lede">{view.detail}</p>
+
+      {request ? (
+        <div className="opportunity">
+          <p className="tag">{request.source}</p>
+          <dl className="opportunity-facts">
+            <div>
+              <dt>Your item</dt>
+              <dd>{request.item}</dd>
+            </div>
+            <div>
+              <dt>Proposed payout</dt>
+              <dd>{request.payout}</dd>
+            </div>
+            <div>
+              <dt>Your minimum payout</dt>
+              <dd>{request.minimum}</dd>
+            </div>
+            <div>
+              <dt>Pickup</dt>
+              <dd>{request.pickup}</dd>
+            </div>
+          </dl>
+          <p className="opportunity-partner">{request.partner}</p>
+
+          {request.decided ? (
+            <p className="summary-state" role="status">
+              You approved this version.
+            </p>
+          ) : (
+            <div className="actions">
+              <button type="button" className="button" onClick={onApprove} disabled={locked !== null}>
+                Approve this version
+              </button>
+              <button type="button" className="button button--quiet" onClick={onDecline} disabled={locked !== null}>
+                Decline
+              </button>
+            </div>
+          )}
+        </div>
+      ) : null}
 
       <h2 className="subhead">Your terms for this pickup</h2>
       <ul className="terms">
         {view.offers.map((offer) => (
-          <li key={offer.id} className="term">
-            <div className="art-frame art-frame--small">
-              <Art name={offer.art} decorative />
-            </div>
-            <div className="term-body">
-              <p className="term-name">{offer.name}</p>
-              <dl className="term-facts">
-                <div>
-                  <dt>Price</dt>
-                  <dd>{offer.price}</dd>
-                </div>
-                <div>
-                  <dt>Your minimum payout</dt>
-                  <dd>{offer.minimum}</dd>
-                </div>
-                <div>
-                  <dt>Units</dt>
-                  <dd>{offer.units}</dd>
-                </div>
-              </dl>
-            </div>
-          </li>
+          // The key includes the saved values so the form resets when the engine's values change.
+          <OfferTerms
+            key={`${offer.id}:${offer.unitsValue}:${offer.minimumValue}:${offer.handoff}`}
+            offer={offer}
+            locked={locked !== null}
+            onSave={(draft) => onSaveOffer(offer.id, draft)}
+          />
         ))}
       </ul>
 
       <h2 className="subhead">Your part of the handoff</h2>
       <p className="handoff">{view.responsibility}</p>
 
-      <p className="hint">Only this shop sees its minimum payout. Demo roles are a simulation in this browser.</p>
+      <p className="hint">
+        {locked ?? "Only this shop sees its minimum payout."} Demo roles are a simulation in this browser.
+      </p>
     </section>
   );
 }

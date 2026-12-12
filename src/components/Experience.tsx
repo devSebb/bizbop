@@ -8,8 +8,10 @@ import {
   emptyFields,
   exampleFields,
   exampleText,
+  parseOff,
+  previewLock,
   previewNotice,
-  referenceProposal,
+  referenceReview,
   shops,
   storefront,
 } from "@/components/preview";
@@ -18,6 +20,8 @@ import { Storefront } from "@/components/storefront/Storefront";
 import type { BriefFields, Role } from "@/components/view";
 
 type BuyerStep = "storefront" | "request" | "review";
+
+const nothing = () => {};
 
 // Screen orchestration only: which role and which step is showing, plus unconfirmed form text.
 // No prices, eligibility or approvals are decided here. J3 swaps the preview data for the engine.
@@ -70,22 +74,40 @@ export function Experience() {
             fields={fields}
             exampleText={exampleText}
             confirmLabel="View the reference bundle"
+            parse={parseOff}
+            problems={[]}
             onText={setText}
             onFields={setFields}
             onUseExample={() => {
               setText(exampleText);
               setFields(exampleFields);
             }}
+            onParse={nothing}
             onConfirm={() => go("review")}
             onBack={() => go("storefront")}
           />
         ) : null}
 
         {role === "buyer" && step === "review" ? (
-          <BundleReview proposal={referenceProposal} notice={previewNotice} onEdit={() => go("request")} />
+          <BundleReview
+            view={referenceReview}
+            notice={previewNotice}
+            locked={previewLock}
+            onEdit={() => go("request")}
+            onRequest={nothing}
+            onBudget={nothing}
+          />
         ) : null}
 
-        {role !== "buyer" ? <ShopWorkspace view={shops[role]} /> : null}
+        {role !== "buyer" ? (
+          <ShopWorkspace
+            view={shops[role]}
+            locked={previewLock}
+            onApprove={nothing}
+            onDecline={nothing}
+            onSaveOffer={nothing}
+          />
+        ) : null}
       </main>
 
       <footer className="site-footer">
