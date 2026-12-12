@@ -1,5 +1,5 @@
-import { AccountPicker } from "@/components/AccountPicker";
+import { Landing } from "@/components/landing/Landing";
 
 export default function Home() {
-  return <AccountPicker />;
+  return <Landing />;
 }
