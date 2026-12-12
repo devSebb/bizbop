@@ -1,0 +1,127 @@
+/*
+ * The shop pipeline board. Reads the tokens from globals.css.
+ */
+
+.pl-scroll {
+  overflow-x: auto;
+  margin: 0 calc(-1 * var(--space-2));
+  padding: 0 var(--space-2) var(--space-2);
+  border-radius: var(--radius-md);
+}
+
+.pl-board {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(12.5rem, 1fr);
+  gap: var(--space-3);
+}
+
+.pl-col {
+  display: grid;
+  gap: var(--space-2);
+  align-content: start;
+  min-width: 0;
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-sunken);
+}
+
+.pl-col-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.pl-col-head h3 {
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  letter-spacing: var(--tracking-eyebrow);
+  line-height: var(--leading-snug);
+  text-transform: uppercase;
+}
+
+.pl-count {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface-raised);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pl-col-hint {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.pl-cards {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.pl-card {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  font-size: var(--text-sm);
+  line-height: var(--leading-snug);
+}
+
+.pl-card--live {
+  border: 2px solid var(--color-accent-strong);
+  box-shadow: var(--shadow-md);
+}
+
+.pl-tag {
+  justify-self: start;
+  margin-bottom: var(--space-1);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.pl-tag--live {
+  background: var(--peach);
+  color: var(--plum);
+}
+
+.pl-tag--sample {
+  border: 1px dashed var(--color-border-strong);
+  color: var(--color-text-muted);
+}
+
+.pl-card-title {
+  font-weight: 600;
+}
+
+.pl-card-when,
+.pl-card-detail {
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}
+
+.pl-payout {
+  margin-top: var(--space-1);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pl-empty {
+  padding: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+}

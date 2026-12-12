@@ -47,3 +47,18 @@ Juan scaffolds in place once with Node 22 and npm. Install next, react, react-do
 Store validated Workspace under bizbop.austin.v1 in localStorage. Derive status afresh on load using the current Austin date. Reset only this demo workspace. Keep other keys intact. On corruption or denied storage show recovery or session-only mode. Never promise cross-device sync, live inventory, background work or a real reservation.
 
 After local checks and human authorization, set server variables in Vercel, verify the candidate revision and run the demo in a fresh browser. Record actual access and any fallback. A later pilot needs real identities, shared transactional storage, seller-specific privacy and atomic reservations before accepting orders.
+
+## Screens, guide and sample content
+
+The engine in `src/lib` stays the only source of prices, totals, statuses and approvals for the live request. Three kinds of code sit on top of it, and they are kept apart on purpose:
+
+| Kind | Where | Rule |
+|---|---|---|
+| Adapters | `src/components/business.ts`, `desk.ts`, `guide.ts` | Pure functions that turn engine output into words for one account. No arithmetic of their own, covered by `tests/accounts.test.ts`, `desk.test.ts` and `guide.test.ts` |
+| Screens | `src/components/buyer`, `bundle`, `merchant`, `shell`, `landing` | Display and events only. `Experience.tsx` picks the screen and sends events through `useWorkspace` |
+| Sample content | `src/components/sample` | Fictional history, profiles, listings and photos for the presentation. Never read by the engine or an adapter, and every section that shows it carries a visible "Sample data" label |
+
+The customer path is: first question (`StartQuestion`) → Claude fills the details (`/api/brief`) → the customer checks and confirms them → the engine proposes a bundle → the customer asks both shops → each shop approves in its own account. `guide.ts` reads that state and tells whoever is looking what to do next and which account to open.
+
+The shop pipeline board (`merchant/Pipeline.tsx`) places one live card by the engine's status and fills the other stages from `sample/shop.ts`, so the names and dates on the board match the tables below it.
+

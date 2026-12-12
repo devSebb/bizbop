@@ -35,6 +35,11 @@ export function RequestForm({
   onBack,
 }: RequestFormProps) {
   const set = <K extends keyof BriefFields>(key: K, value: BriefFields[K]) => onFields({ ...fields, [key]: value });
+  // Once Claude has answered or a confirmation failed, flag the details that are still empty.
+  const flag = parse.question !== null || problems.length > 0;
+  const need = (value: string) => flag && value.trim() === "";
+  const fieldClass = (value: string) => (need(value) ? "field field--need" : "field");
+  const needed = (value: string) => (need(value) ? <span className="field-need">Still needed</span> : null);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -44,11 +49,29 @@ export function RequestForm({
   return (
     <section className="request" aria-labelledby="request-title">
       <button type="button" className="back-link" onClick={onBack}>
-        ← Back to the cake
+        ← Back to the start
       </button>
       <h1 id="request-title" tabIndex={-1} className="section-title">
         Tell us about the celebration
       </h1>
+      <p className="explain">
+        Write it in your own words and let Claude fill in the details, or type the details in yourself. Neither shop
+        can approve anything until you request the bundle.
+      </p>
+
+      {parse.state === "loading" ? (
+        <div className="working" role="status">
+          <span className="working-dots" aria-hidden="true">
+            <span />
+            <span />
+            <span />
+          </span>
+          <p>
+            <strong>Working on it.</strong> Claude is reading your request and filling in the details below. Next
+            you check them, then BizBop matches the two shops.
+          </p>
+        </div>
+      ) : null}
 
       <form className="request-form" onSubmit={submit}>
         <div className="field">
@@ -93,8 +116,9 @@ export function RequestForm({
           <legend>Check the details</legend>
 
           <div className="details-grid">
-            <div className="field">
+            <div className={fieldClass(fields.guests)}>
               <label htmlFor="brief-guests">Guests</label>
+              {needed(fields.guests)}
               <input
                 id="brief-guests"
                 inputMode="numeric"
@@ -103,8 +127,9 @@ export function RequestForm({
                 onChange={(event) => set("guests", event.target.value)}
               />
             </div>
-            <div className="field">
+            <div className={fieldClass(fields.budget)}>
               <label htmlFor="brief-budget">Budget before tax (USD)</label>
+              {needed(fields.budget)}
               <input
                 id="brief-budget"
                 inputMode="decimal"
@@ -113,8 +138,9 @@ export function RequestForm({
                 onChange={(event) => set("budget", event.target.value)}
               />
             </div>
-            <div className="field">
+            <div className={fieldClass(fields.date)}>
               <label htmlFor="brief-date">Pickup date</label>
+              {needed(fields.date)}
               <input
                 id="brief-date"
                 type="date"
@@ -122,8 +148,9 @@ export function RequestForm({
                 onChange={(event) => set("date", event.target.value)}
               />
             </div>
-            <div className="field">
+            <div className={fieldClass(fields.pickupTime)}>
               <label htmlFor="brief-time">Pickup time</label>
+              {needed(fields.pickupTime)}
               <input
                 id="brief-time"
                 type="time"
@@ -131,8 +158,9 @@ export function RequestForm({
                 onChange={(event) => set("pickupTime", event.target.value)}
               />
             </div>
-            <div className="field">
+            <div className={fieldClass(fields.area)}>
               <label htmlFor="brief-area">Area</label>
+              {needed(fields.area)}
               <input
                 id="brief-area"
                 autoComplete="off"
@@ -140,8 +168,9 @@ export function RequestForm({
                 onChange={(event) => set("area", event.target.value)}
               />
             </div>
-            <div className="field">
+            <div className={fieldClass(fields.fulfillment)}>
               <label htmlFor="brief-fulfillment">How you will get it</label>
+              {needed(fields.fulfillment)}
               <select
                 id="brief-fulfillment"
                 value={fields.fulfillment}

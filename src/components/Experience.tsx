@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { z } from "zod";
 import { postJson } from "@/components/api";
+import { CustomerExtras } from "@/components/buyer/CustomerExtras";
 import { RequestForm } from "@/components/buyer/RequestForm";
+import { type Starter, StartQuestion } from "@/components/buyer/StartQuestion";
 import { BundleReview } from "@/components/bundle/BundleReview";
 import { GapPanel } from "@/components/bundle/GapPanel";
 import {
@@ -16,9 +18,12 @@ import {
   hostOf,
 } from "@/components/format";
 import { type AccountId, accounts } from "@/components/accounts";
+import { guideView, onBuyerScreen } from "@/components/guide";
+import { Guide } from "@/components/shell/Guide";
 import { businessView } from "@/components/business";
 import { GoalTool, PartnerResearch, RecoveryOptions } from "@/components/merchant/AgentDesk";
 import { BusinessHome, type TermsDraft } from "@/components/merchant/BusinessHome";
+import { ShopHistory, ShopSide, ShopStats } from "@/components/merchant/ShopExtras";
 import { clearSeen, deskView, leadView, markSeen, partnerMessages, readSeen } from "@/components/desk";
 import { AppShell } from "@/components/shell/AppShell";
 import type { ArtName } from "@/components/shared/illustrations";
@@ -157,7 +162,9 @@ function fieldsFromBrief(brief: Brief): BriefFields {
 }
 
 function exampleTextFor(brief: Brief): string {
-  return `Birthday for ${brief.guests} in ${brief.area} on ${formatDate(brief.date)}. Cake and a bouquet, up to ${formatCents(brief.budgetCents)} before tax. I can pick up at ${formatTime(brief.pickupTime)}.`;
+  // "Pick both up at the bakery" states pickup in so many words. Claude leaves the pickup
+  // choice blank when the request only implies it.
+  return `Birthday for ${brief.guests} in ${brief.area} on ${formatDate(brief.date)}. I'd like a cake and a bouquet, up to ${formatCents(brief.budgetCents)} before tax. I'll pick both up at the bakery at ${formatTime(brief.pickupTime)}.`;
 }
 
 type BuyerOffer = ReturnType<typeof offersFor>[number];
@@ -177,6 +184,7 @@ function itemView(offer: BuyerOffer): ItemView {
 const buyerWording: Record<string, string> = {
   "Only Petite meets the florist’s terms.": "The Petite bouquet is the one available for this order.",
   "No bouquet fits the shop's terms.": "No bouquet is available for this request.",
+  "No eligible pair fits the budget.": "Nothing the two shops can offer together fits this budget right now.",
 };
 const forBuyer = (reasons: string[]) => reasons.map((r) => buyerWording[r] ?? r);
 
@@ -279,6 +287,7 @@ export function Experience({ account }: { account: AccountId }) {
   const [fields, setFields] = useState<BriefFields>(emptyFields);
   const [formProblems, setFormProblems] = useState<string[]>([]);
   const [budgetError, setBudgetError] = useState<string | null>(null);
+  const [budgetEdited, setBudgetEdited] = useState(false);
   const [shopProblem, setShopProblem] = useState<string | null>(null);
   const [parse, setParse] = useState<ParseView>(parseIdle);
   const [research, setResearch] = useState<ResearchView>({ state: "idle" });
@@ -402,14 +411,15 @@ export function Experience({ account }: { account: AccountId }) {
     if (result === "unchanged") setShopProblem("No changes to save.");
   };
 
-  const runParse = async () => {
+  // `source` lets the first question hand its words over before the text state has settled.
+  const runParse = async (source: string = text) => {
     parseCall.current?.abort();
     const controller = new AbortController();
     parseCall.current = controller;
     setParse({ ...parseIdle, state: "loading" });
     const reply = await postJson(
       "/api/brief",
-      { text: text.trim().slice(0, 2000), today },
+      { text: source.trim().slice(0, 2000), today },
       {
         validate: (raw) => {
           const result = briefReply.safeParse(raw);
@@ -582,6 +592,24 @@ export function Experience({ account }: { account: AccountId }) {
     setStep("storefront");
   };
 
+  // The shopper answered the first question. Show the details screen at once and let Claude
+  // fill it in while they watch. The shopper still confirms before anything is matched.
+  const ask = (words: string) => {
+    setText(words);
+    setFields(emptyFields);
+    setFormProblems([]);
+    setCakeOnly(false);
+    setStep("request");
+    void runParse(words);
+  };
+
+  // Ready-made answers for the first question. Each keeps the pickup the two shops offer.
+  const starters: Starter[] = [
+    { label: "A birthday party for 12", text: exampleTextFor(example) },
+    { label: "A birthday dinner for 8", text: exampleTextFor({ ...example, guests: 8, budgetCents: 9000 }) },
+    { label: "A birthday brunch for 6", text: exampleTextFor({ ...example, guests: 6 }) },
+  ];
+
   const go = (next: BuyerStep) => {
     cancelParse();
     setCakeOnly(false);
@@ -603,6 +631,12 @@ export function Experience({ account }: { account: AccountId }) {
   const showForm = step === "request" || needsEdit;
   const screen = role !== "buyer" ? "shop" : step === "storefront" ? "storefront" : showForm ? "form" : review ? "review" : "gap";
   const deferred = deferredAt !== null && deferredAt === workspace.revision;
+  const guide = useMemo(() => {
+    const view = guideView(workspace, today, account);
+    return account === "buyer"
+      ? onBuyerScreen(view, screen, { hasRequest: workspace.brief !== null, budgetEdited })
+      : view;
+  }, [workspace, today, account, screen, budgetEdited]);
 
   // Move focus to the new heading whenever the buyer's screen changes.
   useEffect(() => {
@@ -625,7 +659,16 @@ export function Experience({ account }: { account: AccountId }) {
           {notes.join(" ")}
         </p>
       ) : null}
+      <Guide account={accounts[account]} view={guide} wide={role !== "buyer"} />
       <main id="main" ref={main} className={role === "buyer" ? "stage" : "stage stage--wide"}>
+        {role === "buyer" && step === "storefront" ? (
+          <StartQuestion firstName={accounts.buyer.person.split(" ")[0] ?? ""} starters={starters} onAsk={ask} />
+        ) : null}
+
+        {role === "buyer" && step === "storefront" ? (
+          <p className="eyebrow ask-or">Or start from a favorite on your block</p>
+        ) : null}
+
         {role === "buyer" && step === "storefront" ? (
           <Storefront
             shop={shops.bakery}
@@ -636,6 +679,20 @@ export function Experience({ account }: { account: AccountId }) {
             resume={workspace.brief !== null}
             onAddFlowers={() => go(workspace.brief ? "result" : "request")}
             onKeepCakeOnly={() => setCakeOnly(true)}
+          />
+        ) : null}
+
+        {/* Sample content under the storefront. It names a date, so it waits for the browser's clock. */}
+        {loaded && role === "buyer" && step === "storefront" ? (
+          <CustomerExtras
+            firstName={accounts.buyer.person.split(" ")[0] ?? ""}
+            partyDay={formatDay(workspace.brief?.date ?? example.date)}
+            guests={workspace.brief ? `${workspace.brief.guests} guests` : undefined}
+            progress={[
+              "done",
+              current.offerIds.length > 0 ? "done" : "next",
+              current.status === "ready" ? "done" : current.offerIds.length > 0 ? "next" : "later",
+            ]}
           />
         ) : null}
 
@@ -661,7 +718,7 @@ export function Experience({ account }: { account: AccountId }) {
               setFields(fieldsFromBrief(example));
               setFormProblems([]);
             }}
-            onParse={runParse}
+            onParse={() => void runParse()}
             onConfirm={confirmDetails}
             onBack={() => go("storefront")}
           />
@@ -676,6 +733,7 @@ export function Experience({ account }: { account: AccountId }) {
             onEdit={() => go("request")}
             onRequest={() => dispatch({ type: "request", revision: workspace.revision })}
             onBudget={changeBudget}
+            onBudgetEdited={setBudgetEdited}
           />
         ) : null}
 
@@ -693,6 +751,10 @@ export function Experience({ account }: { account: AccountId }) {
         {loaded && home && role !== "buyer" ? (
           <BusinessHome
             view={home}
+            shopId={role}
+            stats={<ShopStats shop={role} />}
+            history={<ShopHistory shop={role} />}
+            side={<ShopSide shop={role} />}
             person={accounts[account].person}
             problem={shopProblem}
             deferred={deferred}

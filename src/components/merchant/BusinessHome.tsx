@@ -2,12 +2,14 @@
 
 import { type FormEvent, type ReactNode, useEffect, useState } from "react";
 import type { BusinessHomeView, StockView } from "@/components/business";
+import { Pipeline } from "@/components/merchant/Pipeline";
 import { Art } from "@/components/shared/illustrations";
 
 export type TermsDraft = { units: string; minimum: string; cost: string; handoff: boolean };
 
 type Props = {
   view: BusinessHomeView;
+  shopId: "bakery" | "florist";
   person: string;
   problem: string | null;
   deferred: boolean;
@@ -19,6 +21,10 @@ type Props = {
   goalTool?: ReactNode;
   recovery?: ReactNode;
   research?: ReactNode;
+  // Sample history and profile sections. Mock content, labeled as sample data where it shows.
+  stats?: ReactNode;
+  history?: ReactNode;
+  side?: ReactNode;
 };
 
 function Meter({ value, tone }: { value: number | null; tone: string }) {
@@ -178,6 +184,10 @@ export function BusinessHome(props: Props) {
         </ul>
       </header>
 
+      {props.stats}
+
+      <Pipeline shop={props.shopId} opportunity={view.opportunity} />
+
       <div className="home-grid">
         <div className="home-main">
           <section className="card card--attention" aria-labelledby="attention-title">
@@ -187,6 +197,9 @@ export function BusinessHome(props: Props) {
               </h2>
               {view.attention ? <span className="count">{view.attention}</span> : null}
             </div>
+            <p className="explain">
+              Your agent checks every request against your private terms and recommends an answer. You make the call.
+            </p>
 
             {showOpportunity && o ? (
               <article className={`opportunity opportunity--${o.stage}`}>
@@ -279,6 +292,12 @@ export function BusinessHome(props: Props) {
                     </button>
                   </div>
                 ) : null}
+                {o.canDecide ? (
+                  <p className="explain">
+                    Approve agrees to exactly these terms. Edit terms lets you change stock or your minimum first.
+                    Defer hides it on your screen for now. Decline takes your items out of this request.
+                  </p>
+                ) : null}
               </article>
             ) : o && deferred ? (
               <div className="empty">
@@ -311,6 +330,10 @@ export function BusinessHome(props: Props) {
               </h2>
               <span className="chip chip--quiet">Private to {view.shop}</span>
             </div>
+            <p className="explain">
+              Minimum is the lowest payout you accept. Est. cost is what the item costs you to make. You keep is the
+              list price minus that cost. Only you see these numbers.
+            </p>
             <ul className="stock">
               {view.stock.map((item) => (
                 <StockRow
@@ -323,6 +346,8 @@ export function BusinessHome(props: Props) {
               ))}
             </ul>
           </section>
+
+          {props.history}
         </div>
 
         <aside className="home-side">
@@ -331,6 +356,9 @@ export function BusinessHome(props: Props) {
               <h2 id="goal-tool-title" className="card-title">
                 Your goal
               </h2>
+              <p className="explain">
+                The least you want to keep on each bouquet after costs. Your agent flags any request that falls below it.
+              </p>
               {props.goalTool}
             </section>
           ) : null}
@@ -367,6 +395,8 @@ export function BusinessHome(props: Props) {
             )}
             <p className="hint">Runs when someone acts in BizBop. It does not work while every window is closed.</p>
           </section>
+
+          {props.side}
         </aside>
       </div>
     </div>
