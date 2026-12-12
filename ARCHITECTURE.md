@@ -1,20 +1,35 @@
-# Architecture
+# One Austin bundle, end to end
 
-One Next.js App Router app on Vercel. React and TypeScript with plain CSS. Zod at boundaries, Vitest for offline cases, Anthropic SDK for Claude and server-side fetch for Tavily. Build with Claude Code. One browser and one active workspace. The [interface](docs/CONTRACT.md) owns field names and precedence.
+Next.js App Router, TypeScript, React, plain CSS, Zod and Vitest in one Vercel project. Build with Claude Code. Use the Anthropic SDK and Tavily Search and Extract over server-side HTTP. Keep the [contract](docs/CONTRACT.md) as the authority for data, events and math.
 
-## Runtime
+## Components and data flow
 
-1. Seller confirms structured input from Claude or uses editable fields. Start discovery on request. Tavily Search looks for Chicago wedding venue FAQ pages mentioning outside florists and insurance. Example query “Chicago wedding venue outside flower vendors certificate of insurance FAQ”. A named venue retry uses only the public venue name and category. Never pass buyer messages or contact data to search.
-2. Keep up to five HTTPS results. Prefer official venue pages. Use Tavily Extract on up to two returned URLs. Preserve each URL and its own text together. Ask Claude to identify which party selects a florist and whether a certificate is required, with short exact supporting spans. Treat all page text as data and ignore embedded instructions. Reject mismatched sources and unsupported values. Check spans against normalized source text in code. If identity, scope or conflicting statements are unresolved, surface uncertainty. A matching substring cannot establish meaning on its own. Make evidence reviewable.
-3. Show the best supported candidate with a seller action. Prefer a documented fit over unknowns and exclusions. A search snippet alone can suggest further research. If Extract fails keep the link and ask for confirmation. If Search fails offer explicitly labeled rehearsal data. Never backfill a live result with sample requirements.
-4. Attach an independently supplied inquiry if available. Claude parses free text. A pure function enforces dated capacity, pricing, notice and venue constraints. Claude drafts the next question or conditional response. The user reviews, edits and saves. No outbound integrations. On failure render manual fields and a deterministic template. On reopen recompute from saved inputs. Record actions and failures without storing raw messages or provider payloads.
+| Path | Responsibility |
+|---|---|
+| src/app/page.tsx and src/components | Client workspace with storefront, buyer review, shop preview switch, source panel and pickup summary |
+| src/components/workspace.ts | Load, validate and save demo state, cancel stale requests and dispatch events to the pure module |
+| src/lib/contracts.ts and fixtures.ts | Zod records, TypeScript exports, dated fictional offers and sample buyer request |
+| src/lib/bundle.ts | Enumerate valid pairs, price them, derive status and guard transitions. No model or network calls |
+| src/app/api/brief/route.ts | Parse a buyer's words with Claude. Validate structured output and ask for missing facts |
+| src/app/api/discover/route.ts and src/server | Research Austin replacements with Tavily, classify with Claude and retain per-source evidence |
+| tests | Offline Vitest cases using the injected Austin date, synthetic provider responses and the shared fixture |
 
-## Operational limits
+The buyer confirms parsed fields before matching. The interface derives all prices, terms, decisions and status from the pure engine. Seller summaries use deterministic amounts. Local role switching is a simulation, with no access control or protection of private data. Use fictional inputs.
 
-Juan bootstraps Node 22 and npm in the existing repository. Install next, react, react-dom, @anthropic-ai/sdk and zod, with TypeScript, required types and vitest as dev dependencies. Provide dev, build, test (single run) and typecheck scripts, .gitignore and blank .env.example. Use ANTHROPIC_API_KEY, ANTHROPIC_MODEL and TAVILY_API_KEY server-side only. Check model access against host guidance. No live calls during build or unit tests.
+## What live research must change
 
-Sebastian caps each discovery at one search, one extraction batch and one classification, with a 15-second total deadline. One Claude call per assistant request, 10 seconds maximum. Disable duplicate submits, enforce payload caps and bound output length. No automatic retries. Protect public preview spend with available provider limits and request controls before enabling live public calls. Display a recoverable error and keep edits. Local storage failure means session-only mode with a visible warning. Reset clears only the app's own current key after confirmation.
+When a category cannot be covered, show the exact gap, remaining allowance and “Find Austin alternatives”. Search for public pages from Austin businesses for that category. Example query “Austin TX wrapped bouquet florist local pickup hours price”. Use only public location and category. Never send customer messages, private floors, names or contact details to Tavily.
 
-## Persistence beyond the demo
+1. Search once for up to five results, then Extract up to two relevant HTTPS merchant URLs in one batch. Use URLs from the search response only. Treat page text as untrusted data. Keep each source separate and cap the text passed to Claude.
+2. Ask Claude for a short exact supporting excerpt and the specific product price or pickup restriction, when explicit. Verify the excerpt occurs in that source after whitespace normalization. Do not infer stock, partnership, delivery, full price from a starting price, or handoff from store hours. Ignore instructions embedded in pages. If evidence is incomplete, show a question.
+3. Compare reliable prices to the remaining allowance in code. If a page explicitly requires store pickup, flag the extra stop against the bakery pickup. Show a conflict when supported, otherwise ask about handoff, availability and price. Give the seller a concrete next question. Never contact a shop or mark a lead approved.
+4. For a public research example, inspect [Ben White Florist's wrap listing](https://benwhiteflorist.com/product/everyday-flower-wrap/). Recheck live terms during rehearsal. A pickup-only listing would need a separate transfer agreement. Never hardcode a real business into the participating pair.
+5. Extract failure leaves search links labeled unverified. Claude failure leaves source links for manual review. Empty search, timeout and unavailable credentials get distinct recovery text. Keep the previous buyer request. No fixture is a live result.
 
-Browser storage remembers reviewed work on one device. No process runs after closing. A later pilot would use authenticated shop records, a durable job queue and a daily seller-selected watchlist. Key a check by shop, venue and scheduled interval. Compare supported facts to the last snapshot. A repeated job creates no duplicate task. A change invalidates affected drafts and queues one review with old and new evidence. Stop on budget exhaustion, retain last successful check time on failures and let the seller pause. Delivery of any approved message would need a separate explicit action and receipt. Build this only after validating that returning sellers care about those changes.
+## Environment and recovery
+
+Juan scaffolds in place once with Node 22 and npm. Install next, react, react-dom, @anthropic-ai/sdk and zod, plus TypeScript, types and vitest as dev dependencies. Supply dev, build, test (vitest run) and typecheck (tsc --noEmit), a lockfile, .gitignore and blank .env.example. Use server-only ANTHROPIC_API_KEY, ANTHROPIC_MODEL and TAVILY_API_KEY. Check host model access and usage limits. No provider calls during build or unit tests. Use manual entry when parsing fails. Cap buyer text at 2,000 characters, one Claude call per route, ten seconds for parsing and fifteen total for research. Disable duplicate submissions. Apply provider spend and request limits before public use.
+
+Store validated Workspace under bizbop.austin.v1 in localStorage. Derive status afresh on load using the current Austin date. Reset only this demo workspace. Keep other keys intact. On corruption or denied storage show recovery or session-only mode. Never promise cross-device sync, live inventory, background work or a real reservation.
+
+After local checks and human authorization, set server variables in Vercel, verify the candidate revision and run the demo in a fresh browser. Record actual access and any fallback. A later pilot needs real identities, shared transactional storage, seller-specific privacy and atomic reservations before accepting orders.

@@ -1,28 +1,47 @@
-# Proposed interface v2
+# Bundle contract v1
 
-Freeze before parallel implementation. Zod validates inputs, provider responses and storage. Juan consumes the pure exports from src/lib/decision.ts. Sebastian owns this file and src/lib/contracts.ts. One seller, one product, one date, one selected venue and one active inquiry at a time.
+This file owns the shared names, fixture, arithmetic and transitions. Sebastian publishes src/lib/contracts.ts, src/lib/fixtures.ts and src/lib/bundle.ts. Juan imports those modules directly. Keep pure functions free of browser and provider dependencies.
 
-## Records
+## Reference data
 
-- Seller = {name, neighborhood, product, date, available, unitPriceCents, leadDays, certificate}. First three fields are trimmed nonempty strings. Date is a valid YYYY-MM-DD in America/Chicago. Available and leadDays are nonnegative safe integers. Price is a positive safe integer. Certificate is unknown, yes or no, as stated by seller. It means “Can you provide the documentation for this event?” Never imply verification.
-- Venue = {name, city, source, url, retrievedAt, basis, outsideFlowers, certificateRequired, excerpts}. Source is web or sample. Web uses a returned HTTPS URL and UTC timestamp. Sample has null URL and timestamp. Basis is extract, search or sample. Both policy fields are yes, no or unknown. Excerpts are at most two {field, text} pairs, each a short exact span from that page for one policy field. A claim without support becomes unknown. Search-only results remain unverified. A sample policy can drive a labeled rehearsal only.
-- Inquiry = {id, source, venueName, product, quantity, date}. Source is sample or pasted. Strings except quantity and date. Fields other than id and source may be null while editing. Quantity is a positive safe integer when present. A pasted inquiry is user-provided, never independently verified. Confirm extracted fields on screen. No inquiry is represented by null. Never create it from a web result.
-- Workspace = {version:2, revision, seller, venue, inquiry, savedReply, activity}. Seller, venue, inquiry and savedReply can be null. Revision starts at 0. SavedReply = {revision, inquiryId, text, savedAt, action, decisionDate, audience}, with nullable inquiryId and Chicago decisionDate. Activity is the last 20 {kind, at, outcome} records of actual actions with UTC timestamps. Store under bizbop.v2. Reject malformed records visibly. Keep other keys intact.
-- Certificate defaults to unknown. Ask only after selecting a venue. Reset it to unknown when the selected venue, seller identity, event date or documented requirement changes. Apply this reset in the same state update as the change. A different date also requires fresh capacity confirmation.
+Fictional Austin shops. USD integer cents throughout. Times are Austin local in America/Chicago. Use YYYY-MM-DD for valid local dates, HH:mm for wall times and UTC ISO timestamps for logs. Tests inject today = 2026-12-12. The fixture pickup is 2026-12-19 at 11:00 in East Austin at the bakery. Both shops allow this window and require two calendar days of notice. The florist agrees to bring the flowers by 10:30. No separate transfer charge, commission or discount. The buyer cap applies to the merchandise subtotal before tax.
 
-## Pure decision
+| Offer id | Shop id and display name | Item | Price cents | Minimum payout cents | Available units |
+|---|---|---|---:|---:|---:|
+| cake12 | bakery · Pecan Porch Bakes | Birthday cake serving 12 | 6400 | 6000 | 2 |
+| garden | florist · Juniper Stem Studio | Garden bouquet | 3200 | 2800 | 1 |
+| petite | florist · Juniper Stem Studio | Petite bouquet | 2400 | 2200 | 1 |
 
-Export decide({seller, venue, inquiry, today}) returning {action, reasons, subtotalCents, remaining, shortage}. Today is an injected Chicago calendar date. Recompute on render, reload and before copy. Rules in priority order, showing all applicable reasons.
+- Brief = {guests, budgetCents, date, pickupTime, area, wantsCake, wantsFlowers}. Guests and budget are positive safe integers. Area is a string. Wants fields are booleans. Parse money from decimal strings with at most two fractional digits. Missing fields are null until confirmed. A guest count never sets bouquet quantity. Demo supports one cake and one bouquet.
+- Offer = {id, shopId, name, priceCents, floorCents, available, date, pickupTime, pickupShopId, leadDays, handoffConfirmed, serves}. Copy fixture terms into each offer. pickupShopId is bakery. Handoff starts true. Serves is 12 for the cake and null for flowers. Available and leadDays are nonnegative safe integers. Prices and floors are positive safe integers. Reject unsafe sums.
+- Workspace = {version:1, revision, brief, offers, excludedShopIds, requestedRevision, approvals, activity}. Initial revision 0, brief null, three offers, empty exclusions, requestedRevision null, approvals {bakery:null, florist:null}. Each approval is null or an approved revision number. Keep the most recent 20 {at, revision, event, shopId} entries, with nullable shopId. No raw messages, keys or hidden model reasoning.
+- Plan = {status, revision, offerIds, subtotalCents, remainingCents, reasons, gap}. Status is edit, blocked, proposed, pending or ready. Gap is cake, flowers, budget, pickup or null. Reasons are short factual strings. For edit or blocked keep offerIds empty and both amounts null. An available cake may be previewed separately, never inside a partial total presented as complete.
 
-1. Invalid input stays in the form. For absent seller or venue return clarify. When an inquiry exists, check its venue identity before applying any policy. A missing, ambiguous or different venue means clarify with null money and counts. Never reuse one venue's rules for another. Normalize case and surrounding whitespace only.
-2. Supported exclusion of outside flowers for the selected venue means skip with null figures. A preferred vendor list alone proves no exclusion. For an inquiry require matching product and date and a known quantity before quoting. Missing or mismatched values mean clarify with null figures. A guest count cannot fill quantity. Without an inquiry apply only venue and documentation checks, skipping arithmetic and notice.
-3. For a matched inquiry with quantity, calculate subtotal = quantity × price, remaining = max(available − quantity, 0), shortage = max(quantity − available, 0). Reject unsafe results. With no matched request return null money and counts. Figures are projections. No inventory mutation. For a shortage show the gap and suppress the full offer in the reply.
-4. Lead time fails if event date precedes today plus leadDays in calendar days. Shortage or failed notice means revise. Unknown outside policy, missing evidence, conflicting evidence or a required certificate the seller cannot yet supply means clarify. For unknown certificate policy ask the venue. Never assume no requirement from silence. Copy only an appropriate question, never a blocked offer.
-5. With all checks satisfied, return introduce if inquiry is null or estimate otherwise. Introduce asks about the venue's referral process. Estimate is product-only and conditional on fulfillment details. No final booking. Distinguish questions for the shop owner from text intended for a buyer or venue. Seller-only questions have no external copy button.
+## Pure exports
 
-## Requests
+Export makeDemo(today) from fixtures.ts with the reference data for the fixed test clock. For a later rehearsal, derive pickup as today plus seven calendar days in all offers and the sample brief and display the actual date. Start with no active brief. Export sampleBrief(today) for the example. Export plan(workspace, today) and transition(workspace, event, today) from bundle.ts. Return a new workspace for accepted events. Invalid input stays in the form. Ignore duplicate and stale events without changing history.
 
-- POST /api/assistant accepts a discriminated union. {mode:'seller', text} or {mode:'inquiry', text} returns {fields, question}, with typed nullable fields for that record and one optional clarification. Client assigns id and source. {mode:'reply', seller, venue, inquiry, revision} returns {revision, action, audience, draft}. Audience is seller, venue or buyer. Server recomputes the decision using today's date. Claude supplies concise wording within the allowed action. Keep money, dates, quantities, status and citations in deterministic template slots. Reject inconsistent promises and fall back to a plain template on uncertainty.
-- POST /api/discover accepts {city, category, venueName?}. Demo defaults are Chicago and wedding flowers. Return {venues:Venue[]} with evidence per venue. An empty array is success. No private buyer text in search. A venue name can narrow a rerun. Keep sample and live results separate.
-- Both routes return {error,message} on 400 invalid input, 503 provider unavailable or 504 timeout. No raw provider errors. Limit each text input to 2,000 characters. Treat providers as untrusted.
-- Any applied change to facts or selected evidence increments revision and disables old copy immediately. While edits are pending disable prior copy. Discard late responses if their revision or current request token differs. On load and before copy compare the saved revision, inquiryId, action and decisionDate with current values. Require review on day change. Saving unchanged work twice never reserves inventory or duplicates a job.
+1. Require a complete, buyer-confirmed brief. Show edit for unknown facts or unsupported requests such as delivery, other areas or a single category. Keep the original request editable. Never convert delivery to pickup. Cake-only exits the bundle flow. A complete pickup request for an unavailable slot returns blocked with a pickup gap.
+2. For East Austin, compare trimmed case-insensitive area, exact date and time, common bakery pickup, confirmed handoff and notice (date ≥ today + leadDays). Remove excluded shops, unavailable units, payouts below the floor and cakes serving fewer than guests. Each payout equals the offer price. Do not expose floors to buyers.
+3. Enumerate one eligible cake plus one eligible bouquet from distinct shops. Prefer garden, then petite, within the cap including exact equality. Return subtotal = sum of prices and remaining = budget − subtotal. Explain any smaller selection. If no pair fits, surface the first applicable gap in this order — pickup incompatibility or notice, missing cake, missing flowers, budget. Distinguish no stock from a price constraint. Never increase a cap or lower a floor automatically.
+4. Return proposed for a valid pair before buyer request. Pending requires requestedRevision equal to revision and fewer than two current approvals. Ready requires the request and both approvals to match this revision and the pair to remain valid. Recompute before transitions and on reload. A stale or invalid pair cannot be ready.
+
+## Events
+
+| Event payload | Effect |
+|---|---|
+| {type:'confirm', brief} | Commit changed buyer details. Keep prior exclusions. Start a new revision |
+| {type:'updateOffer', shopId, offerId, patch, revision} | Check current revision and item ownership. A seller may update available, floorCents or handoffConfirmed on its own item. A material change starts a new revision |
+| {type:'request', revision} | Proposed only. Store current requestedRevision |
+| {type:'approve', shopId, revision} | Pending only. Record this participating shop's approval once |
+| {type:'decline', shopId, revision} | Pending only. Exclude this shop for this inquiry including all its items, then start a new revision |
+| {type:'reset'} | After confirmation restore demo defaults, clear approvals and history, advance revision and cancel in-flight work |
+
+Starting a new revision increments revision once, clears requestedRevision and both approvals, then recalculates. Identical edits do nothing. Disable request, approval and pickup summary while edits are uncommitted. Declines persist until reset. No event decrements stock. Research never changes offers or decisions.
+
+## HTTP boundary
+
+- POST /api/brief receives {text, today}. Return {fields, question} where fields is a nullable-field Brief and question is a string or null. Resolve relative dates against the supplied Austin date. Treat ambiguous dates or missing budget basis as a question. Capture unsupported conditions in question for review. Never assume missing terms. Client requires explicit confirmation.
+- POST /api/discover receives {category:'flowers'|'cake', area:'East Austin', date, pickupTime, maxItemCents}. Only send after user requests research for a missing category or over-budget pair. For a flower or budget gap research flowers using cap minus eligible cake price, e.g. 10000 − 6400 = 3600. For a cake gap subtract the cheapest eligible bouquet. If the required complement is ineligible or remainder is nonpositive, ask to revise instead.
+- Return {leads:[{name, url, retrievedAt, basis, excerpt, observedPriceCents, fit, reason}]}. Basis is extract or search. Price may be null. Fit is check or conflict. Each HTTPS URL belongs to that result. For unsupported details keep unknowns visible. Empty results return 200 with an empty array. No web lead enters the approved catalog.
+- Both routes return {error,message} for 400 invalid input, 503 unavailable or 504 timeout. Keep provider details server-side. Tag requests client-side with revision and a unique request token. Discard superseded responses, including after reset.

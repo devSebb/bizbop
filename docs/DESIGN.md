@@ -1,10 +1,15 @@
-# A florist's workbench
+# An Austin birthday pickup
 
-Keep the first screen focused on one decision. Cream background, deep green type, a small hand-drawn flower, a readable serif headline and plain sans-serif controls. Use a single warm accent for unresolved issues. No simulated agent activity. On desktop show the seller card alongside the venue and reply. On mobile lead with the question and tuck details under labeled disclosures. Use visible focus, text status alongside color, 44px touch targets and reduced motion.
+Design for someone shopping on a phone with one hand. Lead with the cake and the florist's work. Use warm paper (#FFF9EF), dark plum (#321D32), deep green (#185442) and peach accents (#FFC7A8). Pair a sturdy serif display face with simple sans-serif controls. Use original cake and bouquet illustrations or authorized photography. Keep seller names legible at projector distance. Give both shops equal prominence in the finished bundle.
 
-1. **What can you make?** One large field supports phone keyboard dictation. “Help me set up” reveals editable business, area, product, date, units available, price, notice and certificate status. Save explicitly. Keep the sample optional.
-2. **Find venues** shows a single decision and a source. Example headline “Couples can choose their florist here.” Under it show “Can you provide a certificate of insurance?” with Yes, No and Unsure. “Why I'm asking” opens the precise source excerpts, venue link and check time. Show the introduction only when applicable. No revenue counter.
-3. **Have a customer message?** Paste an inquiry or use the clearly labeled example. Show the extracted details for confirmation. A quote reads “20 × $28 = $560 · flowers only” and “4 left if booked”. Keep seller questions separate from the buyer's editable reply. Present one primary action at a time.
-4. **When plans change** show “You’re one bouquet short” with the prior offer disabled and a revised question ready to review. Keep sample badges on reload. Show the last action and local-only storage scope. Copy success requires clipboard confirmation.
+## One page, five states
 
-Check loading, no matches, unsupported source, unavailable APIs, late results, denied storage and failed copy. Keep the current form usable in each state. Inspect at 390 × 844 and 1280 × 720 with keyboard and pointer.
+1. **Storefront.** “Pecan Porch Bakes · East Austin” above a birthday cake for 12, $64. Beside the cake show “Add flowers from a neighbor” and “Keep cake only”. The latter returns to the cake card without simulating a purchase. The first opens one text field with an example, an editable form and a clear sample button. Support ordinary keyboard dictation.
+2. **Buyer review.** Show a single paired composition under “Two local shops, one pickup”. Put names, item prices and quantities beside each product. The summary reads “$96 before tax · $4 under budget” with pickup day, time and location. Primary action “Request both items”. Edit budget inline. After a change explain “Petite bouquet replaces Garden. New total $88.” Require a new request.
+3. **Shop review.** Keep a visible “Demo roles” switch for Buyer, Bakery and Florist. Show each seller only its own payout, minimum, unit count, handoff responsibility and approval buttons. The florist brings the wrap by 10:30 am. The bakery holds it for the 11 am pickup. A seller can edit stock and minimum before approval. Both decisions appear by shop name on the buyer view.
+4. **Ready.** Show “Both shops approved this proposal” and one pickup summary. Keep “Demo · No order placed” visible. Changed facts immediately remove this state. On reload restore the same revision only if still valid.
+5. **Gap.** Keep the cake and show the missing item, remaining allowance and the exact blocker. “Find Austin alternatives” opens a compact source panel with merchant, original link, excerpt, retrieval time, fit and one question. Mark “Research only · needs shop agreement”. Never show a complete bundle total or approval button here.
+
+## Review
+
+At 390 × 844 stack products and keep the main action reachable without obscuring content. At 1280 × 720 use a product pair on the left and summary on the right. Check tab order, input labels, visible focus, text status alongside color, 44px targets, reduced motion and announcements for changed totals. Include real loading, no results, error, manual entry and session-only states. No fake messages, timers or sales counters.
