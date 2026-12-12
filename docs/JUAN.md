@@ -20,7 +20,7 @@ Current — J4 working on the live URL at 2:38 pm CT, Dec 12. `main` is at 8d1de
 | Dec 12, 2:27 pm | Review fixes and engine update · e019eb23695a8285120276584be6fb8e85f856c4 | No request or approval against terms that differ from what is on screen. B07 | Read-only reviewer on b14cc5f found four blocking issues, all in this lane. Fixed in 8f8ae88, then merged the engine lane's 28aacf5 (three commits, engine paths only). `npm test` 44 passed in 6 files, `npm run typecheck` 0, `npm run build` 0. Browser on the production build at localhost, clean saved state, input events sent from script. Budget typed as 90 but not applied: "Request both items" is gone, the summary says "Budget edited, not applied", nothing is requested, Undo restores 100. Florist with Garden units typed as 0 but not saved: approve and decline are disabled, nothing is approved, "Undo term edits" restores them. B03 on the updated engine: "$88 before tax · $2 under budget", note "Petite fits the budget. Garden would exceed it. New total $88." B07: florist declines a pending $96 request, florist sees "You declined this request", buyer sees the flowers gap with "$36 left for flowers within your $100 budget" and no Petite substitution. Units 9007199254740992 are refused with a message and stock stays 2, 1, 1. Storefront after a decline says "See whether a florist down the street can add flowers" and its action reads "View current request". Console empty. Not verified in a browser: the late-parse cancellation and the unanswered cake or flowers choice, because Claude parsing cannot return a reply with the current key | Merged to `main` as 1043d6e. Deploy and live check in docs/DEMO.md |
 | Dec 12, 2:31 pm | Photos merged and live · `main` ab127a7 (code 3bead8c) | Photos load at both sizes and the journey still works on the live URL | PR #9 (photos, not this session's work) merged into build/experience with no conflicts after viewing all three images. `npm test` 44 passed, typecheck 0, build 0. Local production build at 1280 × 720 and 390 × 844: photos load, storefront actions above the fold, no horizontal overflow, console empty. In a frame where the browser denied storage the footer read "Session only: this browser is not saving the demo, so a reload starts over." (B11 denied-storage path). Live URL after deploying ab127a7: cake photo on the storefront, cake and Garden on the $96 review, Petite on the $88 review (loaded in 335 ms on first request), florist thumbnails load. B01, both approvals, B03 and B06 pass there. No failed or third-party requests, console empty | Founder to replace the Anthropic key and add keys to Vercel |
 | Dec 12, 2:38 pm | Live providers · `main` 8d1de34 | L1 and L2 with real calls, locally and on the live URL | The first key was scoped to the organization and the API refused it. The founder made a key scoped to a workspace. A direct SDK check then passed: plain call and structured call both `end_turn` on claude-sonnet-5-5. L1 at localhost through the form: the example text filled guests 12, budget 100, date 2026-12-19, time 11:00, East Austin, pickup in 2.0 s and nothing was saved before Confirm. A paraphrase with no amount left the budget empty, showed "What is your maximum total before tax?" and Confirm was refused. "Please deliver them to my house" kept delivery selected, asked about the delivery and produced no bundle. L2 at localhost from the flowers gap at a $90 budget ($26 allowance): Tavily returned two Austin pages with page text, Claude ran, and neither page had a sentence supporting a price or pickup rule, so both show "Ask the shop", price "Not stated", with their source links and "Research only · needs shop agreement". No offer, total or approval action appeared and the three offers were unchanged. Vercel: with the founder's approval the three variables were sent to production on standard input, values never printed. Redeployed. On the live URL one parse of the example filled all fields in 1.5 s, the $96, $88 and gap steps passed, and one research call returned the same two leads. Console empty | L2 has no visible excerpt to compare with a source page yet, so that part of L2 stays open. Run-through not timed |
-| Dec 12, 2:58 pm | Landing page, two paths and sample data · build/experience (this commit) | A landing hero with two paths (buy local, local business), the new four-color palette, sample shoppers and shops, and no visible "demo" wording | `npm run typecheck` exit 0. `npm test` 48 passed (4 new in tests/showcase.test.ts: each sample shopper reaches the outcome on its card, and a sample request waits on both shops). `next dev` on port 3111: the landing page rendered with engine prices ($64, $32, $24) and all sections. Deep links: /#shop, /#business, /#bakery, /#florist | Not yet checked in a browser at 390 × 844 and 1280 × 720, and no production build run for this change. src/lib untouched, so referrals.ts still has one "demo" string that no screen shows |
+| Dec 12, 3:02 pm | Landing page on top of the sample accounts · build/experience (this merge) | `/` is a landing page with an animated hero and two paths: buy local opens `/buyer`, local business leads to the sample accounts, which open `/bakery` and `/florist` | Main with PR #15 (sample accounts) merged in; every conflict taken from main, then only the landing page kept from this branch. `npm run typecheck` exit 0. `npm test` 52 passed. `next dev` at 832 px wide: hero, paths, account cards and shop listings render, no console errors, links are `/buyer`, `/bakery`, `/florist` and the section anchors | No production build run locally and no phone-width browser pass. `AccountPicker.tsx` is no longer used by `/`. The earlier role-switch landing work on this branch (sample shoppers, shop picker) was dropped in the merge |
 
 ## Checkpoints
 
@@ -176,3 +176,65 @@ CONTRACT.md is unchanged. These are requests to its owner. Each lists the smalle
 | 6 | One-day and two-day notice need a clock | Keep `makeDemo('2026-12-12')` fixed and vary the `today` argument. `2026-12-17` passes, `2026-12-18` blocks. `today` is always an Austin `YYYY-MM-DD` string | B09, B11 |
 | 7 | Cake only must leave the bundle flow without implying checkout | No event and no Plan status. The UI returns to the storefront card and leaves the workspace untouched. Confirm | B10 |
 | 8 | Every offer carries `floorCents` in one browser | No schema change. Export a pure selector such as `offersFor(workspace, viewer)` that omits floors the viewer does not own. The buyer view and /api/discover never receive one | B05 |
+
+### 3 · Sample accounts and the business home
+
+```
+STATUS: PASS in a local browser for the account flow below. Not deployed. Live Claude and Tavily not checked
+Time: Dec 12, 2026, 2:55 pm CT
+Agent: Claude Code session in worktree bizbop-accounts, branch build/accounts from upstream/main 8d1de34
+Task: founder request to replace the Demo roles switch with seeded accounts and make the business home the strongest screen
+Cases walked in the browser: B01, B02, B03 (buyer, bakery and florist each in their own route)
+```
+
+**What changed.**
+- `/` is now an account picker.
+- `/buyer`, `/bakery` and `/florist` are separate prerendered routes. Each can open in its own tab.
+- The masthead role switch and ShopWorkspace are gone. Bakery and florist share one business home:
+  - goals with meters;
+  - "Needs your attention", with the agent's recommendation, the bundle lines, payout, cost and kept amount, and the terms it was checked against;
+  - Approve, Edit terms, Defer and Decline;
+  - inventory and private terms with inline edit, including estimated cost;
+  - "Still needed";
+  - agent activity.
+- The florist's uncommitted agent desk work (Claude goal box, recovery options, Tavily partner research) was kept and folded into that home.
+- The repeated Demo and Preview labels were removed. One disclosure lives on the picker and in the account menu.
+- New palette tokens: cream #FAF1E6, paper #FDFAF6, pale sage #E4EFE7, sage #99BC85. Sage is used for fills and dots only, never as text.
+
+**Account separation is UI-level only.**
+- All tabs in one browser share `bizbop.austin.v1`. Each tab follows the others through the `storage` event.
+- Every write re-reads storage, then runs `transition`. A tab that is behind gets "This changed in another window" and adopts the latest version instead of overwriting it.
+- `allowed(account, event)` in src/components/workspace.ts blocks:
+  - the buyer from approving;
+  - a shop from acting for the other shop;
+  - anyone but the florist from setGoal.
+- A shop's home only reads its own terms through `offersFor`.
+- Buyer-visible engine reasons that mention a shop's terms are reworded.
+- This is **not** access control:
+  - every tab can read every saved term through browser tools;
+  - /api/agent receives the whole workspace, including the bakery floor;
+  - the shared scout key holds the florist's lead economics.
+- Defer is per-account screen state for the current revision only. It does not change the proposal.
+
+**Verification (exact reruns).**
+- `npm test`: 51 passed. New tests/accounts.test.ts covers A01 (allow-list), A02 (no cross-shop private terms) and A03 (pending economics).
+- `npm run typecheck`: exit 0.
+- `npm run build`: exit 0, routes `/`, `/buyer`, `/bakery`, `/florist`. The first attempt failed with ENOSPC (disk full). It passed after removing this session's temp files.
+- Browser walk on the dev server, port 3217, at 1280 × 800:
+  1. The buyer example gives "$96 before tax · $4 under budget". Request both items.
+  2. The bakery sees "One opportunity needs you" and approves. A second buyer window updated live to "Pecan Porch Bakes Approved".
+  3. The florist sees $32 − $19 = $13 against its $10 goal and approves. The buyer shows "Both shops approved this proposal".
+  4. Budget 90 gives "$88 … $2 under budget".
+  5. Stale-tab check: saved state was advanced behind the buyer tab, then Request was clicked. requestedRevision stayed null and the tab showed the sync notice.
+  6. Bakery DOM contains none of $28/$22/$19/$14/$13. Florist DOM has no $60.
+- Also looked at 375 × 812 and 1920 × 1080. Console empty.
+
+**Open.**
+- L1 and L2 (live Claude and Tavily): no keys on this machine, so only the unavailable states are reachable.
+- Claude does not write recommendation explanations. They are deterministic text built from engine output, because no explain route exists in the engine lane.
+- Bakery has no Claude goal route.
+- Real keyboard and screen reader pass not done. B04–B15 not re-walked on this branch.
+- PRODUCT.md still says "Skip accounts" and CONTRACT.md says "one active demo writer". Both conflict with this request and need their owners' sign-off.
+- tests/accounts.test.ts and tests/desk.test.ts sit in the engine lane's tests folder. Flagged for Sebastian.
+
+**Handoff.** Branch `build/accounts` in worktree `../bizbop-accounts` (base 8d1de34). Not pushed and not deployed. The founder decides push, PR and deploy.

@@ -1,55 +1,15 @@
-// Fictional sample shoppers and shops for showing the whole app. None of these are real
-// people, businesses or accounts. Every price and outcome still comes from the engine:
-// a sample shopper only changes the request that gets filled in.
+// Fictional sample shops for the landing page. None of these are real businesses.
+// The bakery and the florist have working sample accounts; the rest are listings only.
 
-import type { Brief, ShopId } from "@/lib/contracts";
+import type { ShopId } from "@/lib/contracts";
 import { shops } from "@/lib/fixtures";
-
-export type Shopper = {
-  id: string;
-  name: string;
-  initials: string;
-  story: string;
-  brief: (base: Brief) => Brief;
-};
-
-export const shoppers: Shopper[] = [
-  {
-    id: "maya",
-    name: "Maya Okafor",
-    initials: "MO",
-    story: "Her sister turns thirty and the whole family is coming over.",
-    brief: (base) => ({ ...base, guests: 12, budgetCents: 10000 }),
-  },
-  {
-    id: "devon",
-    name: "Devon Reyes",
-    initials: "DR",
-    story: "A porch party for a roommate, on a tighter budget.",
-    brief: (base) => ({ ...base, guests: 10, budgetCents: 8800 }),
-  },
-  {
-    id: "priya",
-    name: "Priya Shah",
-    initials: "PS",
-    story: "Wants cake and flowers for her dad without overspending.",
-    brief: (base) => ({ ...base, guests: 12, budgetCents: 7500 }),
-  },
-  {
-    id: "theo",
-    name: "Theo Lindqvist",
-    initials: "TL",
-    story: "Planning a big backyard birthday for the whole team.",
-    brief: (base) => ({ ...base, guests: 20, budgetCents: 12000 }),
-  },
-];
 
 export type Business = {
   id: string;
   name: string;
   kind: string;
   blurb: string;
-  // Set for the two shops that have a working shop view.
+  // Set for the two shops that have a working sample account.
   shopId: ShopId | null;
 };
 

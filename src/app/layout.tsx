@@ -9,15 +9,15 @@ import "./globals.css";
 import "./landing.css";
 
 export const metadata: Metadata = {
-  title: "BizBop · Shop the neighborhood. Pick up once.",
+  title: "BizBop",
   description:
-    "Shop the neighborhood. Pick up once. One birthday request, two neighborhood shops and one pickup in East Austin.",
+    "An AI business development agent for neighborhood shops. Sample accounts with fictional businesses.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#fdfaf6",
+  themeColor: "#faf1e6",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

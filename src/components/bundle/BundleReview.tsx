@@ -66,7 +66,7 @@ export function BundleReview({
 
       {notice ? (
         <p className="notice" id="review-notice">
-          <strong>Preview.</strong> {notice}
+          {notice}
         </p>
       ) : null}
 
@@ -194,7 +194,7 @@ export function BundleReview({
 
           {!dirty && status === "ready" ? (
             <p className="summary-state" role="status">
-              <strong>No order placed.</strong> One pickup at the bakery is agreed in this simulation.
+              <strong>Approved proposal.</strong> One pickup at the bakery. No payment has been taken and nothing is reserved.
             </p>
           ) : null}
         </div>

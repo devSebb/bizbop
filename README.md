@@ -16,6 +16,7 @@ The buyer and shop screens run on the shared engine. A buyer can confirm a reque
 | Claude request parsing (`POST /api/brief`) | Working locally and on the live site with a workspace-scoped key |
 | Tavily research (`POST /api/discover`) | Working locally and on the live site. In the runs so far the pages found had no sentence supporting a price or pickup rule, so leads show as questions to ask the shop |
 | Florist goal, seller decision card, partner search (`/api/agent`) | Built in the engine lane. Not connected to a screen |
+| Sample accounts and business home (`/`, `/buyer`, `/bakery`, `/florist`) | Branch build/accounts. Working in a local browser across tabs. Separation is on screen only, not access control. See [Juan's log](docs/JUAN.md) checkpoint 3 |
 | Deployment | https://bizbop.vercel.app on Vercel project `bizbop`, with the three provider variables set in production. The public URL can spend provider quota |
 
 ## Decisions on build day

@@ -63,7 +63,7 @@ export function RequestForm({
           />
           <div className="example" id="request-example">
             <p>
-              <span className="example-label">Fictional example</span> “{exampleText}”
+              <span className="example-label">Example</span> “{exampleText}”
             </p>
             <button type="button" className="button button--quiet button--small" onClick={onUseExample}>
               Use the example
