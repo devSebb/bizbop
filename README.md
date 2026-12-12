@@ -1,7 +1,7 @@
 # BizBop
 
-BizBop is a business assistant for independent local sellers. A florist describes what she sells, sees a relevant local opportunity, and reviews a quote and outreach draft prepared from her actual inventory. Her workspace remembers her work.
+A Chicago florist wants more event work. BizBop finds a venue that allows outside florists, checks what it requires and helps the florist respond to an inquiry using the capacity she can actually offer that day.
 
-Start with [product scope](docs/PRODUCT.md), [architecture](ARCHITECTURE.md), [contracts](docs/CONTRACT.md), and [two-agent plan](docs/PAIR.md). The [demo](docs/DEMO.md) records what is real, simulated, and still open.
+**Start with [the decision and its risks](docs/PRODUCT.md) and [the 90-second demo](docs/DEMO.md).** Then open [the two Claude Code prompts](docs/PAIR.md), [interface](docs/CONTRACT.md), [architecture](ARCHITECTURE.md), [design](docs/DESIGN.md) and [acceptance cases](docs/EVALS.md). Juan and Sebastian each maintain their own checklist linked in the pair plan.
 
-This repository currently contains planning documents only. No application, API, persistence, deployment, or behavior has been implemented or verified. Confirm the actual deadline and challenge rules with the host. The [Chicago event schedule](https://luma.com/claude-zrbb) lists 3 pm CT submission and the [challenge](https://github.com/lakshyaag-tavily/tavily-hackathon-starter/blob/main/IDEAS.md#build-day-challenge-and-tracks) requires Claude and Tavily.
+This is a Markdown planning package. The app, checks, live integrations, deployment and user outcomes are unverified. The [Build Day challenge](https://github.com/lakshyaag-tavily/tavily-hackathon-starter/blob/main/IDEAS.md#build-day-challenge-and-tracks) covers finding customers on Main Street. The [Chicago schedule](https://luma.com/claude-zrbb) lists 11:50 am to 3 pm CT for building and submission. Confirm any host updates.
