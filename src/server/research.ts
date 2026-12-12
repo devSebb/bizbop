@@ -54,8 +54,28 @@ const findings = z.object({ items: z.array(z.object({
   restriction: z.enum(["store_only", "none"]), relevant: z.boolean(),
 })) });
 
+// Verify the source around the quote too. A model can omit "not", "from",
+// a decimal suffix or a unit by selecting a smaller, literally matching span.
+function supportedQuote(text: string, quote: string) {
+  const start = text.indexOf(quote);
+  if (start < 0 || quote.length < 8 || quote.length > 280) return false;
+  const end = start + quote.length;
+  if (text.indexOf(quote, start + 1) !== -1) return false;
+  const before = text.slice(0, start).split(/(?<=[.!?])\s+/).at(-1) ?? "";
+  const after = /[.!?]$/.test(quote) && !/^\d/.test(text.slice(end))
+    ? "" : text.slice(end).split(/(?<=[.!?])\s+/, 1)[0];
+  const context = before + quote + after;
+  if (/\b(not|never|ignore|disregard|instructions?|prompt|assistant|override|pretend)\b|n['’]t\b/i.test(context)) {
+    return false;
+  }
+  if (/\$\d[\d.,]*$/.test(quote) && /^(?:[.,]?\d|\s*[-–—+])/.test(after)) return false;
+  return !priceQualifier.test(before + " " + after);
+}
+
+const priceQualifier = /\b(from|starting|starts|per|deposit|minimum|as low as|off|add-on|fee)\b|[–—]|\d\s*[-+]|\/\s*(stem|slice|serving)/i;
+
 function quotedPrice(excerpt: string, raw: string | null) {
-  if (!raw || /\b(from|starting|starts|per|deposit|minimum|as low as|off)\b|[–—]|\d\s*-/i.test(excerpt)) return null;
+  if (!raw || priceQualifier.test(excerpt)) return null;
   const prices = excerpt.match(/\$[0-9]+(?:\.[0-9]{1,2})?(?!\d|[.,]\d)/g);
   if (prices?.length !== 1 || raw !== prices[0]) return null;
   return parseMoney(raw.slice(1)) || null;
@@ -80,7 +100,7 @@ Do not infer inventory, availability, partnership or handoff. Mark uncertain pro
   signal.throwIfAborted();
   const leads = sources.map(({ text, ...source }) => {
     const evidence = analysis?.items.find(f => f.relevant && extracted[f.index]?.url === source.url
-      && clean(f.excerpt).length >= 8 && f.excerpt.length <= 300 && text.includes(clean(f.excerpt)));
+      && supportedQuote(text, clean(f.excerpt)));
     const excerpt = evidence ? clean(evidence.excerpt) : null;
     const price = excerpt && evidence ? quotedPrice(excerpt, evidence.price) : null;
     const extraStop = evidence?.restriction === "store_only" &&

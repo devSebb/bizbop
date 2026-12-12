@@ -2,6 +2,7 @@ import { sellerDecision } from "./agent";
 import { plan, transition } from "./bundle";
 import { workspaceSchema, type Workspace, type BundleEvent } from "./contracts";
 import { austinToday, makeDemo } from "./fixtures";
+import { cancelDiscovery } from "./discovery";
 import { cancelScout, resetScout } from "./scout";
 
 const key = "bizbop.austin.v1";
@@ -26,6 +27,7 @@ export function loadReferral(today = austinToday()) {
 export function applyReferral(workspace: Workspace, event: BundleEvent, today = austinToday()) {
   const next = transition(workspace, event, today);
   if (next !== workspace) {
+    cancelDiscovery();
     if (event.type === "reset") resetScout();
     else cancelScout();
   }

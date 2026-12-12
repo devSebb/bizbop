@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
-import { plan, transition, discoveryFor } from "@/lib/bundle";
-import type { Workspace, ShopId, OfferId, Offer } from "@/lib/contracts";
+import { plan, transition, discoveryFor, offersFor } from "@/lib/bundle";
+import { parseBriefFields, parseMoney, type Workspace, type ShopId, type OfferId, type Offer } from "@/lib/contracts";
 import { makeDemo, sampleBrief } from "@/lib/fixtures";
 
 const today = "2026-12-12";
@@ -74,4 +74,95 @@ test("B06: no bouquets leaves a cake preview and $36 for research only", () => {
   expect(approve(gap, "florist")).toBe(gap);
   expect(discoveryFor(confirm(gap, 6400), today)).toBeNull();
   expect(discoveryFor(change(gap, "cake12", { available: 0 }), today)).toBeNull();
+});
+
+test("B05: payout floors protect each shop and are never projected to others", () => {
+  const small = change(confirm(), "garden", { floorCents: 3300 });
+  expect(plan(small, today).offerIds).toEqual(["cake12", "petite"]);
+  const gap = change(small, "petite", { floorCents: 2500 });
+  expect(plan(gap, today)).toMatchObject({ gap: "flowers", status: "blocked" });
+  for (const viewer of ["buyer", "bakery", "florist"] as const) {
+    for (const item of offersFor(gap, viewer)) {
+      expect("floorCents" in item).toBe(item.shopId === viewer);
+      expect("variableCostCents" in item).toBe(item.shopId === viewer);
+    }
+  }
+  expect(discoveryFor(gap, today)).toEqual({ category: "flowers", area: sample.area,
+    maxItemCents: 3600, date: sample.date, pickupTime: sample.pickupTime });
+});
+
+test("B07: declining excludes the whole shop through all edits until reset", () => {
+  const pending = approve(request(confirm()), "bakery");
+  const declined = transition(pending, { type: "decline", shopId: "florist",
+    revision: pending.revision }, today);
+  expect(declined).toMatchObject({ requestedRevision: null, approvals: { bakery: null, florist: null },
+    excludedShopIds: ["florist"] });
+  expect(plan(declined, today).gap).toBe("flowers");
+  const edited = confirm(declined, 9000);
+  expect(plan(edited, today).gap).toBe("flowers");
+  const reset = transition(edited, { type: "reset" }, today);
+  expect(reset).toEqual({ ...makeDemo(today), revision: edited.revision + 1 });
+  expect(plan(confirm(reset), today).subtotalCents).toBe(9600);
+});
+
+test("B08: incompatible handoff or time blocks pickup and research", () => {
+  const one = change(confirm(), "garden", { handoffConfirmed: false });
+  expect(plan(one, today).reasons.join(" ")).toMatch(/handoff|pickup/i);
+  const both = change(one, "petite", { handoffConfirmed: false });
+  const late = transition(makeDemo(today), { type: "confirm", brief: { ...sample, pickupTime: "11:01" } }, today);
+  for (const w of [both, late]) {
+    expect(plan(w, today)).toMatchObject({ gap: "pickup", status: "blocked", subtotalCents: null });
+    expect(discoveryFor(w, today)).toBeNull();
+  }
+});
+
+test("B09: serving size, cheapest eligible complement and exact notice boundary", () => {
+  const group = transition(confirm(), { type: "confirm", brief: { ...sample, guests: 13 } }, today);
+  expect(plan(group, today)).toMatchObject({ gap: "cake", previewOfferIds: ["petite"] });
+  expect(discoveryFor(group, today)).toMatchObject({ category: "cake", guests: 13, maxItemCents: 7600 });
+  const w = confirm(group);
+  expect(plan(w, "2026-12-17").status).toBe("proposed");
+  expect(plan(w, "2026-12-18")).toMatchObject({ status: "blocked", gap: "pickup",
+    reasons: [expect.stringMatching(/notice/i)] });
+});
+
+test("B10: manual form rejects invalid budgets, guests and unknown fulfillment", () => {
+  expect(parseMoney(" 87.9 ")).toBe(8790);
+  const form = { ...sample, guests: "12", budget: "100" };
+  for (const budget of ["", "-1", "1.234", "1e2", "0", "90071992547409.92"]) {
+    expect(parseBriefFields({ ...form, budget }).success).toBe(false);
+  }
+  for (const edit of [{ guests: "1.5" }, { date: "2026-02-30" }, { fulfillment: null }]) {
+    expect(parseBriefFields({ ...form, ...edit }).success).toBe(false);
+  }
+  for (const edit of [{ fulfillment: "delivery" as const }, { wantsFlowers: false }, { area: "West Austin" }]) {
+    const w = transition(confirm(), { type: "confirm", brief: { ...sample, ...edit } }, today);
+    expect(plan(w, today).status).toBe("edit");
+    expect(request(w)).toBe(w);
+  }
+});
+
+test("B10: unauthorized or invalid stock and unsafe totals cannot produce a request", () => {
+  const w = confirm();
+  expect(change(w, "cake12", { available: -1 })).toBe(w);
+  expect(transition(w, { type: "updateOffer", shopId: "florist", offerId: "cake12",
+    patch: { available: 0 }, revision: w.revision }, today)).toBe(w);
+  const unsafe = { ...w, offers: w.offers.map(o => o.id === "cake12"
+    ? { ...o, priceCents: Number.MAX_SAFE_INTEGER } : o) };
+  expect(plan(unsafe, today)).toMatchObject({ status: "edit", subtotalCents: null });
+  expect(request(unsafe)).toBe(unsafe);
+});
+
+test("B15: identical edits do nothing, changed stock clears the ready summary", () => {
+  const w = ready();
+  expect(confirm(w)).toBe(w);
+  expect(change(w, "garden", { available: 1 })).toBe(w);
+  const next = change(w, "garden", { available: 0 });
+  expect(plan(next, today)).toMatchObject({ status: "proposed", subtotalCents: 8800,
+    reasons: [expect.stringMatching(/stock|sold out/i)] });
+  expect(next).toMatchObject({ revision: w.revision + 1, requestedRevision: null,
+    approvals: { bakery: null, florist: null } });
+  expect(approve(request(next), "bakery", w.revision).approvals.bakery).toBeNull();
+  expect(transition(next, { type: "updateOffer", shopId: "florist", offerId: "garden",
+    patch: { available: 1 }, revision: w.revision }, today)).toBe(next);
 });
