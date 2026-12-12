@@ -25,7 +25,7 @@ export function Storefront({
   return (
     <section className="storefront" aria-labelledby="storefront-title">
       <div className="art-frame art-frame--hero">
-        <Art name="cake" />
+        <Art name="cake" hero />
       </div>
 
       <div className="storefront-intro">
