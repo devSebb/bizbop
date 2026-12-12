@@ -1,12 +1,13 @@
-# Sebastian · engine and APIs
+# Sebastian · matching and live research
 
-Current — pending. Next — S1. Blockers — none recorded.
+Current — pending. Next — S1. Blockers — none recorded. Follow [the pair plan](PAIR.md).
 
-- [ ] S1 Share v2 types, sample fixtures and decide signature. Confirm model and Tavily access and any blockers.
-- [ ] S2 Implement deterministic decisions and offline cases E01–E08, E11, E14–E15. Include conflicting inputs and boundaries.
-- [ ] S3 Implement Search, Extract and evidence classification. Check E09–E10 and a live source with the original page.
-- [ ] S4 Implement structured seller, inquiry and reply modes with safe fallbacks. Check revision handling with Juan for E12, plus L2.
-- [ ] S5 Share tested engine SHA and rerun instructions. Review integrated state, attempt an independent counterexample for L3 and report without editing Juan's files.
+- [ ] S1 Confirm shared SHA and provider access. Publish contract types, fixture and signatures. Incorporate the shell SHA and verify npm ci.
+- [ ] S2 Implement plan and transition. Run B01–B04. Share tested engine SHA and exact imports with Juan.
+- [ ] S3 Add floors, exclusions, fulfillment, notice, input validation and expiry. Test B05–B11 and B15 where pure. Hand browser-only cases to Juan.
+- [ ] S4 Implement /api/brief and /api/discover with live calls behind server boundaries. Test B12–B14 with Juan and offline responses. Publish API SHA and rerun steps.
+- [ ] S5 Verify L1 and L2 with Juan, including a failed research path. Record actual live results or blockers. Run the offline suite.
+- [ ] S6 Review the exact integrated candidate independently for L3. Attempt an unplanned invalid approval. Report steps and evidence without changing Juan's files. Verify the final demo URL.
 
-| Time | Task and SHA | Command or input | Observed result and evidence | Next handoff |
+| Time CT | Task and tested SHA | Expected case | Rerun and actual evidence | Blocker or next handoff |
 |---|---|---|---|---|

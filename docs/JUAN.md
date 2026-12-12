@@ -1,13 +1,13 @@
-# Juan · experience and integration
+# Juan · storefront and integration
 
-Current — pending. Next — J1. Blockers — none recorded.
+Current — pending. Next — J1. Blockers — none recorded. Follow [the pair plan](PAIR.md).
 
-- [ ] J1 Confirm deadline, access, base SHA and ownership. Share runnable shell and scripts. Verify clean install.
-- [ ] J2 Build seller intake, venue, inquiry and certificate question with sample fixtures. Check E01–E03 and E05–E06.
-- [ ] J3 Version local state, invalidate old drafts, handle interrupted requests and copy errors. Check E04 and E12–E15.
-- [ ] J4 Integrate live evidence and Claude. Record L1–L2 and visibly distinguish outages, sample and live data.
-- [ ] J5 Collect E01–E15 and L3 findings. Verify phone, projector and keyboard. Record release checks in DEMO.md.
-- [ ] J6 Rehearse, verify approved URL, support submission and record receipt.
+- [ ] J1 Confirm base SHA with Sebastian, deadline and push remote. Scaffold once with scripts, lockfile, .gitignore and blank .env.example. Verify the shell and publish its SHA.
+- [ ] J2 Build storefront, sample request, editable buyer fields, one-pickup layout and shop switch. Check phone and projector views.
+- [ ] J3 Integrate the shared engine. Walk B01–B09 and B15. Show both approvals, smaller bouquet and shop-specific terms. Verify no stale pickup summary.
+- [ ] J4 Wire Claude and Tavily routes. Check B10–B14, storage recovery, stale responses and source panel. Record L1 and L2 evidence.
+- [ ] J5 Publish the integrated candidate. Collect L3 findings. Run the clean release checks in [DEMO.md](DEMO.md), fix owned regressions and capture screenshots.
+- [ ] J6 Verify approved Vercel URL, rehearse the 90-second story, prepare implementation PR and support human submission. Record receipt.
 
-| Time | Task and SHA | Command or input | Observed result and evidence | Next handoff |
+| Time CT | Task and tested SHA | Expected case | Rerun and actual evidence | Blocker or next handoff |
 |---|---|---|---|---|

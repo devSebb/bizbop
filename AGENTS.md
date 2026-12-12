@@ -1,7 +1,9 @@
-# Agent instructions
+# BizBop working agreement
 
-Read README.md, docs/PAIR.md, docs/PRODUCT.md, docs/CONTRACT.md, ARCHITECTURE.md, docs/EVALS.md and your own checklist. Follow path ownership. Start from the agreed planning revision. Check git status, recent commits, the other lane's latest handoff and the last known working path before changing code. Reproduce that path when available. If it broke, record the regression first.
+Build one Austin birthday bundle. Read README.md, docs/PRODUCT.md, docs/PAIR.md, docs/CONTRACT.md, ARCHITECTURE.md and docs/EVALS.md, then your lane log. UI work also reads docs/DESIGN.md and docs/DEMO.md. Claude Code loads this file through CLAUDE.md.
 
-Take one checkable task at a time. Set Current in your file, name the case and expected observation, implement, then verify the result. A passing build alone cannot close a behavior case. Mark done only with evidence. Leave unavailable checks open with a reason. Record time, tested revision, command or input, outcome and next action. Keep small commits, preserve existing work and stop conflicting writes. On interruption leave a reproducible checkpoint and specific next step.
-
-The agreed contract and acceptance cases are shared. Record proposed changes and agree before changing them. Never delete checks to pass. No secrets in commits or logs. No messages, orders, charges or listings. Seller approves any future external action. Humans own deployment, final merge and submission.
+1. Inspect branch, git status, recent commits, shared base SHA and latest handoff. Reproduce the last working example if there is one. Record regressions first.
+2. Take one open task in your lane. Set Current, expected observation and case IDs before editing. Work only in your assigned paths. Agree on shared contract changes before the owner edits them.
+3. Run the relevant check, inspect the result and commit a small coherent change. Mark a box done only with evidence. Update the log with time, tested SHA, exact rerun, actual result, blockers and next handoff. Keep unavailable checks open. Never rewrite failing expectations to pass.
+4. Share branch and SHA after each dependency is ready. Preserve unrelated edits. Do not force push, run a second scaffold or edit the other owner's log. Leave a reproducible checkpoint on interruption.
+5. Use fictional data for the demo. Never commit secrets, send messages to shops, post listings, reserve stock or charge money. Humans own deployment, final merge and submission. No claim of a live integration or a real sale without evidence.

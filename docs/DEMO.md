@@ -1,25 +1,29 @@
-# A 90-second seller demo
+# Austin Main Street · 90-second demo
 
-**0–15 seconds.** “Marisol wants more weddings. Which venues can she actually work with?” Dictate or type the [sample profile](PRODUCT.md). Confirm capacity for June 12, 2027. Leave certificate unknown.
+## Rehearse
 
-**15–40 seconds.** Run a live Chicago venue search. Use a named retry for Chicago Winery if helpful. Open the source. The [venue FAQ](https://www.chiwinery.com/chicago-wedding-FAQs/) is a research starting point. If evidence still supports both facts, explain that couples can choose a florist and the venue requires insurance documentation. The app asks Marisol whether she can provide it. No one has ordered anything. If evidence differs, follow the actual source and show uncertainty.
+Use a clean browser and the dated sample. At the event the example pickup is Saturday, December 19, 2026. For later rehearsals use the date shown by sampleBrief(today). Both shops and seller approvals are fictional. Verify live credentials before presenting. Have a labeled offline case available, and identify any recorded evidence as recorded.
 
-**40–65 seconds.** Let the judge answer the certificate question. With no, show the blocker. With yes, show a venue introduction asking how couples discover outside florists. Now load a separate fictional inquiry for the selected venue. “Can you supply 20 bouquets for our wedding at Chicago Winery on June 12, 2027?” Confirm extracted fields. With yes, review a conditional $560 estimate and save it. Four would remain. The sample illustrates a later stage and did not come from the introduction.
+| Time | Presenter and action | What the judge should see |
+|---|---|---|
+| 0–15 s | Juan opens the bakery. “This customer is already buying cake. How can the florist down the street earn the next sale?” Select Add flowers and run Claude on the example | Editable request, 12 guests, East Austin, $100 before tax and an 11 am pickup |
+| 15–30 s | Juan confirms and requests the pair. Switch to Bakery and approve | $64 cake + $32 bouquet = $96, $4 left. One approval pending |
+| 30–50 s | Sebastian asks the judge to lower the cap to $90. Review the change, request again and approve as both shops | Petite bouquet, $88, $2 left. Both shops had to approve the revised terms |
+| 50–65 s | Juan reloads the buyer view. Sebastian then sets both bouquet stocks to zero in florist view | One pickup summary survives reload and then disappears on stock change. $26 remains for flowers at the $90 cap |
+| 65–90 s | Run Find Austin alternatives. Open a source and show a restriction or question. “A public listing gives us someone to ask. Only the shop can agree to the handoff.” | Live research or clearly disclosed fallback. No invented stock, replacement or confirmed order |
 
-**65–90 seconds.** The judge changes capacity to 19. Reload. Show the old draft disabled, the one-unit gap and a new question about reducing the quantity. “We helped her catch a commitment she couldn't keep. We haven't proven we can win her a customer.”
-
-If offline, label the entire rehearsal as sample where applicable. Never present a recorded run as live. All buyer data is fictional. No bookings, outreach, monitoring, reservations or payments. Saved state belongs to this browser.
+End on the value of one customer introduction and one planned pickup. The $88 proposal is illustrative. No payments, stock reservations or external messages occurred. The two presenters use the same browser for roles. Two development machines do not share demo state.
 
 ## Release record
 
-Juan owns this record. Leave unchecked without evidence. Write time, tester, exact SHA, case IDs, command or input, actual result and screenshot or receipt reference. Keep credentials and personal data out.
+Juan owns this section. Every item starts open. Add a row with tester, time, tested SHA, case IDs, input or command, observed result and screenshot or receipt location. State failures and unverified behavior, including provider outages.
 
-- [ ] E01–E15 checked against the integrated revision, including recovery paths.
-- [ ] L1–L3 live and independent findings recorded, including failed attempts.
-- [ ] Keyboard, reduced motion, phone, projector and clipboard checked.
-- [ ] npm ci, npm test, npm run typecheck and npm run build pass on the candidate.
-- [ ] Human-approved Vercel deployment checked from a fresh browser. Record deployed SHA, URL, access and smoke result.
-- [ ] Human confirms deadline, submits and records receipt.
+- [ ] B01–B15 verified on the integrated candidate.
+- [ ] L1–L3 verified with live evidence and an independent counterexample.
+- [ ] Phone, projector, keyboard, reduced motion and recovery states inspected.
+- [ ] npm ci, npm test, npm run typecheck and npm run build pass on that revision.
+- [ ] Approved Vercel URL opens in a clean browser and shows the tested revision. Rehearsal timed.
+- [ ] Human confirms final host rules and submission deadline, submits and records receipt.
 
-| Time | Tester | SHA | Cases | Observed result and evidence | Remaining risks |
-|---|---|---|---|---|---|
+| Time CT | Tester | SHA | Check | Observed result | Evidence | Open issue |
+|---|---|---|---|---|---|---|
