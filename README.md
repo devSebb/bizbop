@@ -6,15 +6,52 @@ A buyer asks an Austin bakery for cake and flowers. BizBop brings a neighboring 
 
 ## Status
 
-A runnable application shell exists. It renders a static, branded storefront page. The bundle engine, the Claude and Tavily routes, the buyer flow and the shop workspace do not exist yet. Shops, prices and approvals are fictional. Nothing is ordered, reserved or charged.
+The screens exist as a labeled preview. The storefront, request form, one-pickup review and shop views render and navigate. They show fixed reference values from the plan because the bundle engine and the Claude and Tavily routes do not exist yet. Nothing is matched, requested or approved. Shops, prices and approvals are fictional. Nothing is ordered, reserved or charged.
 
 | Area | State |
 |---|---|
 | Next.js shell, design tokens, scripts, lockfile | Working. Evidence in [Juan's log](docs/JUAN.md) |
+| Storefront, request form, review layout, Demo roles switch | Preview only, with fixed display values in `src/components/preview.ts` |
 | Unit tests | None yet. `npm test` exits 1 with "No test files found" until the engine lane adds `tests/` |
 | Engine (`src/lib`), API routes (`src/app/api`), provider code (`src/server`) | Not started. Owned by the engine lane |
-| Buyer flow, shop workspace, research panel | Not started |
-| Deployment | None |
+| Requests, approvals, budget changes, stock gaps, research panel, saved state | Not started. They need the engine |
+| Deployment | https://bizbop.vercel.app on Vercel project `bizbop`. No provider keys are set there |
+
+## Decisions on build day
+
+Made December 12 with the founder on the devSebb machine. Where a line in [docs/PAIR.md](docs/PAIR.md) says otherwise, this section is newer. PAIR.md is unchanged because it is a shared document that both builders must agree to edit.
+
+1. **Lanes are roles, not people.** The experience lane (log [docs/JUAN.md](docs/JUAN.md)) is run by a Claude Code session on the devSebb machine. The engine lane (log [docs/SEBASTIAN.md](docs/SEBASTIAN.md)) is run by the other builder. The files each lane owns are unchanged.
+2. **One remote.** Both lanes publish to `origin`, which is devSebb/bizbop. The j-ber fork is not used for the build.
+3. **Start from `main`.** `main` holds the shell (#4) and the preview screens (#5). The engine lane branches `build/engine` from current `main`. PAIR.md's step of merging a shell SHA is no longer needed.
+4. **Both lanes build at the same time.** The engine lane writes only `src/lib`, `src/server`, `src/app/api`, `tests`, `ARCHITECTURE.md`, `docs/CONTRACT.md`, `docs/EVALS.md` and `docs/SEBASTIAN.md`. The experience lane writes the rest of what it owns. Only the experience lane edits `package.json` and the lockfile. Every dependency the engine needs is already installed.
+5. **Integration goes one way.** The engine lane pushes `build/engine` and records each tested SHA in docs/SEBASTIAN.md. The experience lane merges that SHA into `build/experience`. The engine lane does not merge the UI branch back.
+6. **Contract before logic.** The engine lane first answers the eight questions at the end of docs/JUAN.md inside docs/CONTRACT.md, then publishes the types, fixture and function signatures as its first SHA. The screens are wired against that SHA.
+7. **Screens hold no business rules.** Components take display-ready text (`src/components/view.ts`). Prices, totals, eligibility, statuses and approvals come only from the engine.
+8. **Deployment.** Vercel project `bizbop` at https://bizbop.vercel.app, deployed by hand with `vercel deploy --prod` from the experience lane. It is not connected to Git. Provider keys go into Vercel only with the founder's approval.
+9. **Illustrations for now.** Product images are original SVG drawings because image generation was unavailable. See [docs/DESIGN.md](docs/DESIGN.md).
+
+## Engine lane: start here
+
+After `main` includes #5:
+
+```sh
+git switch main
+git pull origin main
+git switch -c build/engine
+npm ci
+```
+
+Then paste this into Claude Code:
+
+> Read AGENTS.md, README.md (follow "Decisions on build day" where it differs from PAIR.md), docs/PRODUCT.md, docs/PAIR.md, docs/CONTRACT.md, ARCHITECTURE.md, docs/EVALS.md and docs/SEBASTIAN.md. Then read "Contract questions for Sebastian" at the end of docs/JUAN.md. You are the engine lane on branch build/engine, already created from main. Write only in src/lib, src/server, src/app/api, tests, ARCHITECTURE.md, docs/CONTRACT.md, docs/EVALS.md and docs/SEBASTIAN.md. Never edit package.json, the lockfile, src/components or src/app outside src/app/api. Everything you need is installed. Work in this order. After each step run npm test and npm run typecheck, commit, run `git push -u origin build/engine` and record the tested SHA in docs/SEBASTIAN.md.
+>
+> 1. S1. In docs/CONTRACT.md accept, change or reject each of the eight contract questions in one line each. Publish src/lib/contracts.ts with the Zod records and exported types, src/lib/fixtures.ts with makeDemo and sampleBrief, and the typed signatures of plan and transition in src/lib/bundle.ts. Push. The screens are waiting on this SHA.
+> 2. S2. Implement plan and transition, including updateOffer. Add Vitest cases B01 to B04 and B06 in tests, because the demo needs the $96 pair, both approvals, the $90 change to $88 and the stock gap with its allowance. Push the tested SHA.
+> 3. S4. Add POST /api/brief with Claude and push. Then add POST /api/discover with Tavily Search and Extract plus Claude and push. Offline tests only, no live provider calls in tests or builds. Missing keys must return the 503 shape from the contract.
+> 4. S3. Add the remaining rules: B05, B07 to B11 and B15, then B12 to B14. Push.
+>
+> About one hour remains, so push small and often. Keep every checkbox open until its test passes. If time runs out, stop after the last passing step and write down what is still open.
 
 ## Run it
 

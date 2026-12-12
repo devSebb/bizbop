@@ -1,9 +1,9 @@
 # Juan · storefront and integration
 
-Current — J1 PARTIAL. The shell is verified locally at c4899bb95a49253dda5f74fc12ec2569c25ec20c on build/experience. It is not published. Waiting on founder approval to push and on which remote to use. Next — publish, then J2. Blockers — push approval. Follow [the pair plan](PAIR.md).
+Current — J3 prep RUNNING since 2:00 pm CT, Dec 12, on build/experience. While the engine is built, this lane adds the remaining display-only screens: shop review with approve, decline and stock or minimum edits, buyer pending and approved states with each shop's decision by name, the budget change line, the gap screen and the research panel with loading, empty and error states. Expected — each screen renders from fixed sample views on a labeled gallery page at /preview at 390 × 844 and 1280 × 720, with typecheck and build passing. No B case can pass from this. Then, in order: adapter and saved state when the first engine SHA lands, B01–B04 and B06 in the browser after the second, the two routes after the third, freeze and redeploy at 2:45 pm. J3 itself stays BLOCKED on the engine SHA. J2 is done as a labeled preview at 0eecea2aa9918276241d09c77eddbda2dbc9a3fb. At 1:58 pm the founder said the other builder will take the engine lane in parallel, starting from `main` once #5 merges. No build/engine branch existed on origin at that time. Build-day decisions and the engine lane's start instructions are in [README.md](../README.md). Next — when the first engine SHA (types, fixture, signatures) is recorded in docs/SEBASTIAN.md, merge it and replace src/components/preview.ts with one adapter over makeDemo, sampleBrief, plan and transition, then walk B01–B09 and B15. Open — host deadline not confirmed, 3 pm CT assumed. Follow [the pair plan](PAIR.md).
 
-- [ ] J1 Confirm base SHA with Sebastian, deadline and push remote. Scaffold once with scripts, lockfile, .gitignore and blank .env.example. Verify the shell and publish its SHA. *(Scaffolded and verified. Open: publish, deadline and remote confirmed by a human.)*
-- [ ] J2 Build storefront, sample request, editable buyer fields, one-pickup layout and shop switch. Check phone and projector views.
+- [x] J1 Confirm base SHA with Sebastian, deadline and push remote. Scaffold once with scripts, lockfile, .gitignore and blank .env.example. Verify the shell and publish its SHA. *(Published to origin at 1:43 pm, see checkpoint 1. The founder chose origin over the j-ber fork. Host deadline still unconfirmed.)*
+- [x] J2 Build storefront, sample request, editable buyer fields, one-pickup layout and shop switch. Check phone and projector views. *(Preview only with fixed reference values, see checkpoint 2. Real keyboard and screen reader not checked.)*
 - [ ] J3 Integrate the shared engine. Walk B01–B09 and B15. Show both approvals, smaller bouquet and shop-specific terms. Verify no stale pickup summary.
 - [ ] J4 Wire Claude and Tavily routes. Check B10–B14, storage recovery, stale responses and source panel. Record L1 and L2 evidence.
 - [ ] J5 Publish the integrated candidate. Collect L3 findings. Run the clean release checks in [DEMO.md](DEMO.md), fix owned regressions and capture screenshots.
@@ -12,6 +12,9 @@ Current — J1 PARTIAL. The shell is verified locally at c4899bb95a49253dda5f74f
 | Time CT | Task and tested SHA | Expected case | Rerun and actual evidence | Blocker or next handoff |
 |---|---|---|---|---|
 | Dec 12, 1:42 pm | J1 shell · c4899bb95a49253dda5f74fc12ec2569c25ec20c | Shell installs from the lockfile, typechecks, builds and renders with no credentials. No B cases yet | Clean clone at that SHA with no env file: `npm ci` 0, `npm run typecheck` 0, `npm run build` 0, `npm test` 1 (no test files, expected). `npm run start` served `/` and `/icon.svg`. Details in checkpoint 1 | Not pushed. Needs founder approval and remote choice |
+| Dec 12, 1:43 pm | J1 publish · handoff ce65d6087e69127d91a01523a1725956968e9d9b | Branch visible to both builders | Founder approved origin. `git push -u origin build/experience` exit 0. `git ls-remote --heads origin build/experience` returned ce65d60…, equal to local HEAD | Sebastian can merge c4899bb |
+| Dec 12, 1:56 pm | J2 screens · 0eecea2aa9918276241d09c77eddbda2dbc9a3fb | Storefront, request form, one-pickup review and Demo roles render and navigate at phone and projector sizes. No B cases | `npm run typecheck` 0, `npm run build` 0, `npm test` 1 (no test files). Browser run on the production build at 390 × 844 and 1280 × 720. Details in checkpoint 2 | J3 blocked on the engine SHA |
+| Dec 12, 1:58 pm | Coordination · no code change | `main` and the PR reflect the work | Found `main` at a0ceee0: PR #4 merged the shell (c4899bb, ce65d60) at 1:50 pm. Opened PR #5 for the screens (0eecea2, e463c26) into `main`, mergeable. Founder assigned the engine lane to the other builder in parallel. Decisions and his start steps written to README | Engine lane starts from `main` after #5 merges |
 
 ## Checkpoints
 
@@ -81,6 +84,69 @@ Expected result: an in-place Next.js shell that installs from the committed lock
 **Do not overwrite.** .env.local on any machine. AGENTS.md and the other shared documents.
 
 **Running processes.** None. Dev and production servers on ports 3210 and 3211 were stopped.
+
+**Resolution, 1:43 pm.** The founder approved publishing to origin (devSebb/bizbop) instead of the j-ber fork named in PAIR.md, because this session runs on the devSebb machine. `git push -u origin build/experience` succeeded and the remote head was confirmed at ce65d6087e69127d91a01523a1725956968e9d9b. Sebastian can now use `git fetch origin build/experience` and `git merge --no-edit c4899bb95a49253dda5f74fc12ec2569c25ec20c`. The "not published" lines above describe the state before this.
+
+### 2 · J2 screens preview and first Vercel deploy
+
+```
+STATUS: PASS for J2 as a preview. Nothing engine-backed exists, so every B and L case stays open
+Time: Dec 12, 2026, 1:56 pm CT (started 1:45 pm)
+Agent: same Claude Code session, Juan's lane on the devSebb machine
+Branch: build/experience
+Task ID: J2, plus the founder's 1:44 pm request to create the Vercel project and go live
+Acceptance cases: none passed or attempted. B01–B15 and L1–L3 need the engine and routes
+Tested code SHA: 0eecea2aa9918276241d09c77eddbda2dbc9a3fb
+Expected result: storefront with both actions, request form with a labeled fictional example and
+  editable fields, the one-pickup pair layout and a Demo roles switch, usable at 390 × 844 and
+  1280 × 720, with preview state labeled and no business logic in the frontend
+```
+
+**Changes.** src/components (Experience, view, preview, storefront/Storefront, buyer/RequestForm, bundle/BundleReview, merchant/ShopWorkspace, shared/DemoRoles, shared/illustrations), src/app/page.tsx, src/app/globals.css, vercel.json, README.md, docs/DESIGN.md.
+
+**How it is built.** Components take display-ready text shaped by src/components/view.ts. src/components/preview.ts holds fixed strings copied from the contract and does no arithmetic. src/components/Experience.tsx tracks only the role, the buyer step and unconfirmed form text. J3 deletes preview.ts and feeds the same components from the engine.
+
+**Verification and observed result.**
+
+1. `npm run typecheck` exit 0. `npm run build` exit 0. `npm test` exit 1, "No test files found".
+2. Browser, production build of the tree committed as 0eecea2, page in frames sized 390 × 844 and 1280 × 720.
+   - Storefront: both actions visible without scrolling at both sizes. "Keep cake only" shows "Cake only. Nothing was ordered or reserved." and stays on the cake.
+   - "Add flowers from a neighbor" opens the form and focus moves to its heading. "Use the example" fills the text and all five fields.
+   - With the budget edited to 90, "View the reference bundle" opens the review. Focus lands on "Two local shops, one pickup." The Preview notice is tied to that heading, is inside the viewport and comes before "$96 before tax · $4 under budget". "Request both items" is disabled with its reason beside it.
+   - Products stack at 390 and sit side by side at 1280. No horizontal overflow. Console empty.
+3. Browser, real pointer clicks in a normal tab: the same path works. Switching to Bakery or Florist shows "Waiting for the buyer" and that shop's own terms. Focus stays on the role switch. Returning to Buyer keeps the step.
+4. Shop views: the florist view lists $28 and $22 and never contains $60. The buyer screens contain no minimum.
+5. Dev build before the review fixes: no button, field or role option measured under 44 px in either size. Not re-measured after the fixes, which did not change control sizes.
+6. Protected documents still match base 9db7596. Nothing exists under src/lib, src/server, src/app/api or tests.
+
+**Review.** Read-only reviewer on the uncommitted diff. One blocking finding, fixed and rechecked in item 2: the Preview notice used to come after the heading that takes focus. Also fixed: role change no longer steals focus from the role switch, the form button says what it does in preview, field borders moved from 1.8:1 to 3.8:1, products stack on a phone, README status.
+
+**Failing or unverified.**
+
+- Real keyboard use (Tab order, arrow keys in the role switch, visible focus) and screen readers. The tool browser cannot send keys to an unfocused page.
+- Reduced motion.
+- Every engine-backed behavior: matching, totals from input, requests, approvals, budget change, stock gap, research, saved state.
+- Product photography. Image generation failed three times at 1:45 pm with "Invalid credential". Not retried. Original SVG illustrations ship instead, see DESIGN.md.
+
+**Vercel.**
+
+- Project `bizbop` created under the devsebbs-projects team at 1:46 pm. It is not connected to the Git repository. Deploys are manual CLI uploads.
+- First deploy failed: "No Output Directory named public". A project made with `vercel project add` has no framework preset. Fixed with vercel.json `"framework": "nextjs"`.
+- Second deploy at 1:48 pm succeeded from a clean clone of c4899bb plus that vercel.json. GET https://bizbop.vercel.app/ returned the shell page.
+- Third deploy at 1:53 pm from this checkout at 0eecea2, with only this log uncommitted: deployment dpl_4M43YjU2Jm5cUjMDpGKEsdZHBC1s, status Ready, target production, aliased to https://bizbop.vercel.app. Rerun the check with `vercel inspect https://bizbop.vercel.app`.
+- Live check at 1:54 pm in a browser on https://bizbop.vercel.app: storefront loads, the form opens, the example fills, the review shows the Preview notice with "$96 before tax · $4 under budget" and a disabled request button, and the Florist role shows its own two bouquets. No failed requests, no requests to other hosts, both fonts loaded, console empty. Only client-side clicks were made. Nothing was written anywhere.
+- Vercel runs the project on Node 26.x, chosen from `engines.node >=22.12`. The plan names Node 22. Both versions build this code. Pin `22.x` in package.json if the deployed runtime must match the plan.
+- No provider keys are set on Vercel. None are needed until the routes exist. Setting them needs separate approval.
+- Vercel warns that `engines.node >=22.12` will follow new Node majors. Still open from checkpoint 1.
+- `vercel link` in this directory appended `.vercel` and `.env*` to .gitignore. The second pattern would have re-ignored .env.example, so .gitignore was restored. It also added `VERCEL_OIDC_TOKEN` to the local .env.local next to the three existing names. That file is ignored and untracked. It was left as the CLI wrote it and its values were never read.
+
+**Known limitations.** The review always shows the $100 reference request, whatever the form says, and says so. Shop views have no approve or decline. Nothing is saved to the browser.
+
+**Next action.** J3 as soon as an engine SHA exists. **Next owner.** Sebastian for the engine SHA, then Juan's lane.
+
+**Handoff.** `git fetch origin build/experience` and check out 0eecea2 or later. `npm ci && npm run dev`. To redeploy from a linked checkout: `vercel deploy --prod --yes`. Do not put real shop names, real prices or provider keys in src/components/preview.ts.
+
+**Running processes.** None.
 
 ## Contract questions for Sebastian
 
