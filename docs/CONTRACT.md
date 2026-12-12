@@ -1,5 +1,20 @@
 # Bundle contract v1
 
+## Engine answers for the experience lane
+
+1. Accepted. Confirmed Brief requires fulfillment of pickup or delivery. Parsed fields allow null. Only pickup is eligible. Use parseBriefFields(form).success or .error on the manual pickup form and preserve fulfillment on parsed requests.
+2. Accepted. Plan.previewOfferIds holds any retained item. It never contributes to a blocked subtotal.
+3. Accepted. Plan.allowanceCents is null unless research is possible. Pass discoveryFor(workspace, today) directly to /api/discover when non-null.
+4. Accepted. The cake query includes guests. The flower query omits guests.
+5. Accepted. Exact HH:mm pickup and sufficient advance notice are required. Both failures use the pickup gap with different reasons.
+6. Accepted. Pass the Austin day explicitly. For the December 19 fixture, December 17 meets notice and December 18 does not.
+7. Accepted. Cake-only exits without dispatching an event or changing the proposal.
+8. Accepted. Use offersFor(workspace, viewer) from bundle.ts. Only the owning shop sees floorCents and variableCostCents. Demo projections are not access control.
+
+Imports from @/lib/contracts include Brief, Workspace, Plan, Offer, ShopId, OfferId, BundleEvent, workspaceSchema, briefSchema, parseMoney and parseBriefFields. Import makeDemo, sampleBrief, austinToday and shops from @/lib/fixtures. Import plan, transition, discoveryFor and offersFor from @/lib/bundle.
+
+**Florist goal.** The fixture adds minContributionCents = 1000 on Workspace and estimated variableCostCents of 1900 on Garden and 1400 on Petite including handoff. Both payout floor and minimum contribution must pass. Unknown florist costs prevent a quote. A setGoal event takes revision and minContributionCents. A seller can explicitly revise variableCostCents through updateOffer. Goal and cost edits clear stale approvals. Keep these fields private to the florist. No actual earnings are recorded.
+
 This file owns the shared names, fixture, arithmetic and transitions. Sebastian publishes src/lib/contracts.ts, src/lib/fixtures.ts and src/lib/bundle.ts. Juan imports those modules directly. Keep pure functions free of browser and provider dependencies.
 
 ## Reference data

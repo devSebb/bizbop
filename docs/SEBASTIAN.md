@@ -1,6 +1,6 @@
 # Sebastian · matching and live research
 
-Current — S1 on build/engine from merged a0ceee0. Juan is taking the engine lane while Sebastián owns the UI in PR 5. The file name tracks the original lane. Expect the UI to consume typed prices, revision decisions and shop projections without duplicating arithmetic (B01–B11, B15). Provider and browser observations remain open.
+Current — S4 and seller actions. Juan is taking the engine lane and Sebastián owns experience. TypeScript compiled at 200c9dc for contracts, fixtures, plan, transition, discoveryFor and offersFor. Main through PR 6 integrated at c01c917. See CONTRACT.md for all eight answers. B01–B15 and L1–L3 remain open. The upstream account has read access only, so use the j-ber/build/engine fork branch for integration.
 
 - [ ] S1 Confirm shared SHA and provider access. Publish contract types, fixture and signatures. Incorporate the shell SHA and verify npm ci.
 - [ ] S2 Implement plan and transition. Run B01–B04. Share tested engine SHA and exact imports with Juan.
