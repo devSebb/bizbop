@@ -1,15 +1,25 @@
-# Demo and acceptance
+# A 90-second seller demo
 
-Start with a fictional florist who has 24 bouquets at $28. Show a natural-language description becoming an editable profile, then save it. Open the clearly labeled sample request for 20 bouquets. Show $560, four remaining and the prepared message. Show a real Tavily result and explain it is an unverified lead, not an order. Reload the page and show saved work in this browser. Change stock to 19 and show that the assistant flags a one-bouquet shortage. Close with the future vision of an assistant that can monitor opportunities and prepare work between visits, subject to seller approval.
+**0–15 seconds.** “Marisol wants more weddings. Which venues can she actually work with?” Dictate or type the [sample profile](PRODUCT.md). Confirm capacity for June 12, 2027. Leave certificate unknown.
 
-Record tester, time, commit, actual observation and screenshot for each item. All checks are open.
-- [ ] Profile intake and editable missing fields.
-- [ ] Accurate sample quote and shortage counterexample.
-- [ ] Real Claude request and real Tavily result with source.
-- [ ] Save and reload, reset, unavailable provider and copy failure.
-- [ ] Mobile, projector, keyboard and accessible focus.
-- [ ] npm ci, npm test, npm run typecheck, npm run build.
-- [ ] Deployed revision matches submitted version and judges can access it.
-- [ ] Human verifies deadline and submission requirements, submits and records receipt.
+**15–40 seconds.** Run a live Chicago venue search. Use a named retry for Chicago Winery if helpful. Open the source. The [venue FAQ](https://www.chiwinery.com/chicago-wedding-FAQs/) is a research starting point. If evidence still supports both facts, explain that couples can choose a florist and the venue requires insurance documentation. The app asks Marisol whether she can provide it. No one has ordered anything. If evidence differs, follow the actual source and show uncertainty.
 
-Disclosure: sample florist and buyer are fictional. Leads do not prove demand. Browser storage is local to one browser. No automatic monitoring, orders, payments, outreach or inventory reservations have been implemented.
+**40–65 seconds.** Let the judge answer the certificate question. With no, show the blocker. With yes, show a venue introduction asking how couples discover outside florists. Now load a separate fictional inquiry for the selected venue. “Can you supply 20 bouquets for our wedding at Chicago Winery on June 12, 2027?” Confirm extracted fields. With yes, review a conditional $560 estimate and save it. Four would remain. The sample illustrates a later stage and did not come from the introduction.
+
+**65–90 seconds.** The judge changes capacity to 19. Reload. Show the old draft disabled, the one-unit gap and a new question about reducing the quantity. “We helped her catch a commitment she couldn't keep. We haven't proven we can win her a customer.”
+
+If offline, label the entire rehearsal as sample where applicable. Never present a recorded run as live. All buyer data is fictional. No bookings, outreach, monitoring, reservations or payments. Saved state belongs to this browser.
+
+## Release record
+
+Juan owns this record. Leave unchecked without evidence. Write time, tester, exact SHA, case IDs, command or input, actual result and screenshot or receipt reference. Keep credentials and personal data out.
+
+- [ ] E01–E15 checked against the integrated revision, including recovery paths.
+- [ ] L1–L3 live and independent findings recorded, including failed attempts.
+- [ ] Keyboard, reduced motion, phone, projector and clipboard checked.
+- [ ] npm ci, npm test, npm run typecheck and npm run build pass on the candidate.
+- [ ] Human-approved Vercel deployment checked from a fresh browser. Record deployed SHA, URL, access and smoke result.
+- [ ] Human confirms deadline, submits and records receipt.
+
+| Time | Tester | SHA | Cases | Observed result and evidence | Remaining risks |
+|---|---|---|---|---|---|
