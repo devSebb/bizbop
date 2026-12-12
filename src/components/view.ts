@@ -127,3 +127,53 @@ export type OfferDraft = {
   minimum: string;
   handoff: boolean;
 };
+
+// Florist agent desk. Private to the florist role. Display-ready text only.
+export type LadderRung = { label: string; state: "done" | "now" | "later" };
+
+export type DeskOptionView = {
+  key: string;
+  title: string;
+  text: string;
+  draft: string | null;
+  verifyOfferId: string | null;
+  verifyLabel: string | null;
+};
+
+export type AgentDeskView = {
+  shop: string;
+  headline: string;
+  summary: string;
+  ladder: LadderRung[];
+  ladderNote: string;
+  goal: string;
+  goalValue: string;
+  money: { item: string; price: string; cost: string; keep: string; meets: boolean } | null;
+  moneyEmpty: string;
+  options: DeskOptionView[];
+  canProspect: boolean;
+  capacity: string;
+  unseen: number;
+  log: { key: string; time: string; text: string; fresh: boolean }[];
+};
+
+export type GoalPreviewView =
+  | { state: "idle" | "loading" | "error"; message: string | null }
+  | { state: "preview"; message: null; amount: string; before: string; after: string };
+
+export type PartnerLeadView = {
+  name: string;
+  url: string;
+  host: string;
+  excerpt: string;
+  restriction: string | null;
+  retrieved: string;
+  economics: string;
+  note: string;
+  draft: string;
+};
+
+export type PartnerView =
+  | { state: "idle" | "loading" }
+  | { state: "message"; message: string; links: { name: string; url: string }[] }
+  | { state: "lead"; lead: PartnerLeadView };

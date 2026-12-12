@@ -15,23 +15,28 @@ import {
   formatTime,
   hostOf,
 } from "@/components/format";
-import { ShopWorkspace } from "@/components/merchant/ShopWorkspace";
-import { DemoRoles } from "@/components/shared/DemoRoles";
+import { type AccountId, accounts } from "@/components/accounts";
+import { businessView } from "@/components/business";
+import { GoalTool, PartnerResearch, RecoveryOptions } from "@/components/merchant/AgentDesk";
+import { BusinessHome, type TermsDraft } from "@/components/merchant/BusinessHome";
+import { clearSeen, deskView, leadView, markSeen, partnerMessages, readSeen } from "@/components/desk";
+import { AppShell } from "@/components/shell/AppShell";
 import type { ArtName } from "@/components/shared/illustrations";
-import { loadSaved, save } from "@/components/storage";
+import { useWorkspace } from "@/components/workspace";
 import { Storefront } from "@/components/storefront/Storefront";
 import type {
   BriefFields,
   GapView,
+  GoalPreviewView,
+  PartnerView,
   ItemView,
-  OfferDraft,
   ParseView,
   ResearchView,
   ReviewView,
-  Role,
-  ShopView,
 } from "@/components/view";
-import { discoveryFor, offersFor, plan, transition } from "@/lib/bundle";
+import { previewGoal, sellerDecision } from "@/lib/agent";
+import { discoveryFor, offersFor, plan } from "@/lib/bundle";
+import { cancelScout, dismissLead, resetScout, savedLead, scoutPartners } from "@/lib/scout";
 import {
   type Brief,
   type BundleEvent,
@@ -40,9 +45,8 @@ import {
   type Workspace,
   parseBriefFields,
   parseMoney,
-  workspaceSchema,
 } from "@/lib/contracts";
-import { austinToday, makeDemo, sampleBrief, shops } from "@/lib/fixtures";
+import { austinToday, sampleBrief, shops } from "@/lib/fixtures";
 
 // Every price, total, status and approval on screen comes from src/lib. This file only
 // chooses which screen is showing, turns engine output into display text, and sends events.
@@ -169,6 +173,13 @@ function itemView(offer: BuyerOffer): ItemView {
   };
 }
 
+// The engine's reasons can mention a shop's terms. The customer sees neutral wording.
+const buyerWording: Record<string, string> = {
+  "Only Petite meets the florist’s terms.": "The Petite bouquet is the one available for this order.",
+  "No bouquet fits the shop's terms.": "No bouquet is available for this request.",
+};
+const forBuyer = (reasons: string[]) => reasons.map((r) => buyerWording[r] ?? r);
+
 function reviewView(workspace: Workspace, current: Plan): ReviewView | null {
   const { brief } = workspace;
   if (!brief || current.subtotalCents === null || current.remainingCents === null) return null;
@@ -196,7 +207,7 @@ function reviewView(workspace: Workspace, current: Plan): ReviewView | null {
     },
     changeNote:
       current.reasons.length > 0
-        ? `${current.reasons.join(" ")} New total ${formatCents(current.subtotalCents)}.`
+        ? `${forBuyer(current.reasons).join(" ")} New total ${formatCents(current.subtotalCents)}.`
         : null,
     decisions: (["bakery", "florist"] as const).map((shop) => ({
       shop: shops[shop],
@@ -212,7 +223,7 @@ function gapView(workspace: Workspace, current: Plan, canResearch: boolean): Gap
   const missing = current.gap === "cake" ? "a cake" : "flowers";
   return {
     headline: current.gap ? gapHeadlines[current.gap] : "This bundle cannot be completed",
-    reasons: current.reasons,
+    reasons: forBuyer(current.reasons),
     kept: kept ? itemView(kept) : null,
     allowance:
       current.allowanceCents === null || !brief
@@ -222,85 +233,46 @@ function gapView(workspace: Workspace, current: Plan, canResearch: boolean): Gap
   };
 }
 
-function shopView(workspace: Workspace, current: Plan, shop: ShopId): ShopView {
-  // offersFor only reveals a minimum payout to the shop that owns the item.
-  const own = offersFor(workspace, shop).filter((offer) => offer.shopId === shop);
-  const partner: ShopId = shop === "bakery" ? "florist" : "bakery";
-  const requested = current.status === "pending" || current.status === "ready";
-  const mine = requested ? own.find((offer) => current.offerIds.includes(offer.id)) : undefined;
-  const decided = workspace.approvals[shop] === workspace.revision;
-  const partnerDecided = workspace.approvals[partner] === workspace.revision;
-  const declined = workspace.excludedShopIds.includes(shop);
-  const { brief } = workspace;
-  const floor = (offer: (typeof own)[number]) => ("floorCents" in offer ? offer.floorCents : null);
-
-  let headline = "Waiting for the buyer";
-  let detail =
-    "No request is waiting on this shop. When a buyer asks for the bundle, the proposal appears here for you to approve or decline.";
-  if (declined) {
-    headline = "You declined this request";
-    detail = "Your items stay out of this buyer's proposals until the demo is reset.";
-  } else if (mine && current.status === "ready") {
-    headline = "Both shops approved this version";
-    detail = "Demo only. No order was placed and no stock was reserved.";
-  } else if (mine && decided) {
-    headline = "You approved this version";
-    detail = `Waiting for ${shops[partner]}.`;
-  } else if (mine) {
-    headline = `A buyer asked for your ${mine.name}`;
-    detail = "Review this version. Your approval only counts for these exact terms.";
-  }
-
-  const mineFloor = mine ? floor(mine) : null;
-
-  return {
-    shop: shops[shop],
-    place: AREA,
-    headline,
-    detail,
-    responsibility:
-      shop === "bakery"
-        ? "Hold the cake and the wrapped flowers for one pickup at the bakery."
-        : `Bring the wrapped flowers to ${shops.bakery} by ${HANDOFF_BY}.`,
-    request:
-      mine && brief && !declined
-        ? {
-            item: mine.name,
-            payout: formatCents(mine.priceCents),
-            minimum: mineFloor === null ? "Not set" : formatCents(mineFloor),
-            pickup: `${formatDay(brief.date)} at ${formatTime(brief.pickupTime)}, at ${shops.bakery}`,
-            source: shop === "florist" ? `Referred by ${shops.bakery}` : "Your customer added flowers from a neighbor",
-            partner: `${shops[partner]} ${partnerDecided ? "has approved this version." : "has not decided yet."}`,
-            decided,
-          }
-        : null,
-    offers: own.map((offer) => {
-      const minimum = floor(offer);
-      return {
-        id: offer.id,
-        art: artFor[offer.id] ?? "cake",
-        name: offer.name,
-        price: formatCents(offer.priceCents),
-        minimum: minimum === null ? "Not set" : formatCents(minimum),
-        units: `${offer.available} available`,
-        unitsValue: String(offer.available),
-        minimumValue: minimum === null ? "" : centsToInput(minimum),
-        handoff: offer.handoffConfirmed,
-      };
-    }),
-  };
-}
+// Reply from POST /api/agent with action "goal". Checked before anything is shown.
+const goalReply = z.union([
+  z.object({ event: z.null(), question: z.string(), revision: z.number() }),
+  z.object({
+    question: z.null(),
+    event: z.object({ type: z.literal("setGoal"), minContributionCents: z.number().int().nonnegative(), revision: z.number() }),
+    before: z.object({ summary: z.string(), action: z.string() }),
+    after: z.object({ summary: z.string(), action: z.string() }),
+  }),
+]);
 
 const parseIdle: ParseView = { available: true, state: "idle", message: null, question: null };
 
-export function Experience() {
-  const [today] = useState(() => austinToday());
-  const [workspace, setWorkspace] = useState<Workspace>(() => makeDemo(today));
-  const [loaded, setLoaded] = useState(false);
-  const [persistent, setPersistent] = useState(true);
-  const [recovered, setRecovered] = useState(false);
+const DEFER_KEY = "bizbop.austin.deferred.v1";
 
-  const [role, setRole] = useState<Role>("buyer");
+function readDeferred(account: AccountId): number | null {
+  try {
+    const raw = JSON.parse(localStorage.getItem(DEFER_KEY) ?? "{}") as Record<string, number>;
+    return typeof raw[account] === "number" ? raw[account] : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeDeferred(account: AccountId, revision: number | null) {
+  try {
+    const raw = JSON.parse(localStorage.getItem(DEFER_KEY) ?? "{}") as Record<string, number | null>;
+    raw[account] = revision;
+    localStorage.setItem(DEFER_KEY, JSON.stringify(raw));
+  } catch {
+    /* session only */
+  }
+}
+
+export function Experience({ account }: { account: AccountId }) {
+  const [today] = useState(() => austinToday());
+  const ws = useWorkspace(account, today);
+  const { workspace, loaded, persistent, recovered } = ws;
+  const role = account;
+  const [deferredAt, setDeferredAt] = useState<number | null>(null);
   const [step, setStep] = useState<BuyerStep>("storefront");
   const [cakeOnly, setCakeOnly] = useState(false);
   const [text, setText] = useState("");
@@ -310,6 +282,11 @@ export function Experience() {
   const [shopProblem, setShopProblem] = useState<string | null>(null);
   const [parse, setParse] = useState<ParseView>(parseIdle);
   const [research, setResearch] = useState<ResearchView>({ state: "idle" });
+  const [goal, setGoal] = useState<GoalPreviewView>({ state: "idle", message: null });
+  const [pendingGoal, setPendingGoal] = useState<{ cents: number; revision: number } | null>(null);
+  const [partner, setPartner] = useState<PartnerView>({ state: "idle" });
+  const [deskSeen, setDeskSeen] = useState<string | null>(null);
+  const goalCall = useRef<AbortController | null>(null);
 
   const current = useMemo(() => plan(workspace, today), [workspace, today]);
   const example = useMemo(() => sampleBrief(today), [today]);
@@ -320,28 +297,22 @@ export function Experience() {
   const parseCall = useRef<AbortController | null>(null);
   const researchCall = useRef<AbortController | null>(null);
 
-  // Load saved state once, in the browser. Status is never stored: plan() derives it again.
-  useEffect(() => {
-    const saved = loadSaved<Workspace>((raw) => {
-      const result = workspaceSchema.safeParse(raw);
-      return result.success ? result.data : null;
-    });
-    setPersistent(saved.persistent);
-    setRecovered(saved.corrupted);
-    if (saved.value) {
-      setWorkspace(saved.value);
-      if (saved.value.brief) {
-        setFields(fieldsFromBrief(saved.value.brief));
-        setStep("result");
-      }
-    }
-    setLoaded(true);
-  }, []);
-
+  // On first load, reopen a confirmed request. Later, follow changes from other windows:
+  // a reset elsewhere returns the customer to the shop.
+  const opened = useRef(false);
   useEffect(() => {
     if (!loaded) return;
-    setPersistent(save(workspace));
-  }, [loaded, workspace]);
+    if (!opened.current) {
+      opened.current = true;
+      setDeferredAt(readDeferred(account));
+      if (workspace.brief) {
+        setFields(fieldsFromBrief(workspace.brief));
+        setStep("result");
+      }
+      return;
+    }
+    if (!workspace.brief) setStep((s) => (s === "result" ? "storefront" : s));
+  }, [loaded, workspace.brief, account]);
 
   // A new revision makes earlier research stale, including a reply still in flight.
   useEffect(() => {
@@ -350,11 +321,27 @@ export function Experience() {
     setResearch({ state: "idle" });
     setBudgetError(null);
     setShopProblem(null);
+    goalCall.current?.abort();
+    goalCall.current = null;
+    setGoal({ state: "idle", message: null });
+    setPendingGoal(null);
+    cancelScout();
+    setPartner({ state: "idle" });
   }, [workspace.revision]);
 
-  const dispatch = (event: BundleEvent) => {
-    setWorkspace((before) => transition(before, event, today));
-  };
+  // Opening the florist desk shows what changed since the last visit, then marks it seen.
+  // A saved partner lead is read back without spending a new search.
+  useEffect(() => {
+    if (!loaded || role !== "florist") return;
+    setDeskSeen(readSeen());
+    markSeen(new Date().toISOString());
+    const lead = savedLead(workspace);
+    if (lead) setPartner({ state: "lead", lead: leadView(lead, workspace) });
+    // Only on entering the role or a new revision.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [loaded, role, workspace.revision]);
+
+  const dispatch = (event: BundleEvent) => ws.dispatch(event);
 
   // Any edit, example, confirmation or screen change makes an in-flight parse stale.
   const cancelParse = () => {
@@ -393,23 +380,26 @@ export function Experience() {
     dispatch({ type: "confirm", brief: { ...brief, budgetCents } });
   };
 
-  const saveOffer = (shop: ShopId, offerId: string, draft: OfferDraft) => {
+  const saveTerms = (shop: ShopId, offerId: string, draft: TermsDraft) => {
     const floorCents = parseMoney(draft.minimum);
     const units = /^\d+$/.test(draft.units.trim()) ? Number(draft.units.trim()) : Number.NaN;
-    if (!Number.isSafeInteger(units) || floorCents === null || floorCents <= 0) {
-      setShopProblem("Enter whole units and a minimum payout in dollars, like 28 or 27.50.");
+    const costText = draft.cost.trim();
+    const cost = costText === "" ? null : parseMoney(costText);
+    if (!Number.isSafeInteger(units) || floorCents === null || floorCents <= 0 || (costText !== "" && cost === null)) {
+      setShopProblem("Enter whole units, a minimum payout and an optional cost in dollars, like 28 or 27.50.");
       return;
     }
     const offer = workspace.offers.find((candidate) => candidate.id === offerId && candidate.shopId === shop);
     if (!offer) return;
     setShopProblem(null);
-    dispatch({
+    const result = dispatch({
       type: "updateOffer",
       shopId: shop,
       offerId: offer.id,
-      patch: { available: units, floorCents, handoffConfirmed: draft.handoff },
+      patch: { available: units, floorCents, handoffConfirmed: draft.handoff, variableCostCents: cost },
       revision: workspace.revision,
     });
+    if (result === "unchanged") setShopProblem("No changes to save.");
   };
 
   const runParse = async () => {
@@ -480,23 +470,115 @@ export function Experience() {
     });
   };
 
+  const showGoalPreview = (cents: number, before: string, after: string) => {
+    setPendingGoal({ cents, revision: workspace.revision });
+    setGoal({ state: "preview", message: null, amount: formatCents(cents), before, after });
+  };
+
+  const askGoal = async (words: string) => {
+    goalCall.current?.abort();
+    const controller = new AbortController();
+    goalCall.current = controller;
+    setGoal({ state: "loading", message: null });
+    const reply = await postJson(
+      "/api/agent",
+      { action: "goal", workspace, text: words.slice(0, 500) },
+      {
+        validate: (raw) => {
+          const result = goalReply.safeParse(raw);
+          return result.success ? result.data : null;
+        },
+        timeoutMs: 15000,
+        signal: controller.signal,
+      },
+    );
+    if (goalCall.current !== controller) return;
+    goalCall.current = null;
+    if (!reply.ok) {
+      setGoal({ state: "error", message: `${reply.message} Set the amount directly below instead.` });
+      return;
+    }
+    if (reply.data.event === null) {
+      setGoal({ state: "idle", message: reply.data.question });
+      return;
+    }
+    if (reply.data.event.revision !== workspace.revision) return;
+    showGoalPreview(reply.data.event.minContributionCents, reply.data.before.summary, reply.data.after.summary);
+  };
+
+  const manualGoal = (amount: string) => {
+    const cents = parseMoney(amount);
+    if (cents === null) {
+      setGoal({ state: "error", message: "Enter dollars kept per bouquet, like 11 or 10.50." });
+      return;
+    }
+    const preview = previewGoal(workspace, cents, today);
+    showGoalPreview(cents, preview.before.summary, preview.after.summary);
+  };
+
+  const confirmGoal = () => {
+    if (!pendingGoal || pendingGoal.revision !== workspace.revision) {
+      setGoal({ state: "idle", message: "The request changed. Check the goal again." });
+      return;
+    }
+    dispatch({ type: "setGoal", minContributionCents: pendingGoal.cents, revision: workspace.revision });
+    setPendingGoal(null);
+    setGoal({ state: "idle", message: null });
+  };
+
+  const verifyCost = (offerId: string) => {
+    const offer = workspace.offers.find((o) => o.id === offerId && o.shopId === "florist");
+    const option = sellerDecision(workspace, today).alternatives.find((o) => o.offerId === offerId && o.kind === "verify_cost");
+    if (!offer || offer.variableCostCents === null || !option) return;
+    const cost = offer.variableCostCents - option.differenceCents;
+    if (!window.confirm(`Only continue if you have confirmed the ${offer.name} now costs ${formatCents(cost)} or less, including the handoff. Update your cost?`)) {
+      return;
+    }
+    dispatch({ type: "updateOffer", shopId: "florist", offerId: offer.id, patch: { variableCostCents: cost }, revision: workspace.revision });
+  };
+
+  const findPartner = async () => {
+    setPartner({ state: "loading" });
+    const reply = await scoutPartners(workspace);
+    if (reply.state === "stale") return;
+    if (reply.state === "review" && reply.lead) {
+      setPartner({ state: "lead", lead: leadView(reply.lead, workspace) });
+      return;
+    }
+    const links = "links" in reply && reply.links ? reply.links : [];
+    setPartner({ state: "message", message: partnerMessages[reply.state] ?? partnerMessages.unavailable!, links });
+  };
+
+  const dismissPartner = () => {
+    if (partner.state !== "lead") return;
+    dismissLead(workspace, partner.lead.host);
+    setPartner({ state: "idle" });
+  };
+
   const reset = () => {
-    if (!window.confirm("Reset the demo? This clears the request, both decisions and the history in this browser.")) {
+    if (!window.confirm("Reset the sample data? This clears the request, both shops' decisions and the history for every account in this browser.")) {
       return;
     }
     parseCall.current?.abort();
     parseCall.current = null;
     researchCall.current?.abort();
     researchCall.current = null;
-    dispatch({ type: "reset" });
+    ws.resetAll();
+    resetScout();
+    clearSeen();
+    try {
+      localStorage.removeItem(DEFER_KEY);
+    } catch {
+      /* session only */
+    }
+    setDeferredAt(null);
+    setDeskSeen(null);
     setText("");
     setFields(emptyFields);
     setFormProblems([]);
     setParse(parseIdle);
     setResearch({ state: "idle" });
     setCakeOnly(false);
-    setRecovered(false);
-    setRole("buyer");
     setStep("storefront");
   };
 
@@ -507,15 +589,22 @@ export function Experience() {
   };
 
   const cake = workspace.offers.find((offer) => offer.id === "cake12");
+  const desk = useMemo(
+    () => (role === "florist" ? deskView(workspace, today, deskSeen, partner.state === "lead") : null),
+    [role, workspace, today, deskSeen, partner.state],
+  );
+  const home = useMemo(
+    () => (role === "buyer" ? null : businessView(workspace, today, role, partner.state === "lead")),
+    [role, workspace, today, partner.state],
+  );
   const review = reviewView(workspace, current);
   // A confirmed request the engine cannot plan for goes back to the form with its reasons.
   const needsEdit = step === "result" && current.status === "edit";
   const showForm = step === "request" || needsEdit;
   const screen = role !== "buyer" ? "shop" : step === "storefront" ? "storefront" : showForm ? "form" : review ? "review" : "gap";
+  const deferred = deferredAt !== null && deferredAt === workspace.revision;
 
-  // Move focus to the new heading whenever the buyer's screen changes, including a form
-  // that turns into a review or a review that turns into a gap. Role changes leave focus
-  // on the role switch so arrow keys keep working.
+  // Move focus to the new heading whenever the buyer's screen changes.
   useEffect(() => {
     const before = shownScreen.current;
     shownScreen.current = screen;
@@ -523,17 +612,20 @@ export function Experience() {
     main.current?.querySelector<HTMLElement>("h1")?.focus();
   }, [screen]);
 
-  return (
-    <div className="shell">
-      <header className="masthead">
-        <div className="masthead-brand">
-          <p className="wordmark">BizBop</p>
-          <p className="masthead-tagline">Shop the neighborhood. Pick up once.</p>
-        </div>
-        <DemoRoles role={role} onChange={setRole} />
-      </header>
+  const notes = [
+    !persistent ? "This browser is not saving changes, so a reload starts over." : "",
+    recovered ? "Saved data could not be read and was replaced with a fresh start." : "",
+    ws.synced ?? "",
+  ].filter(Boolean);
 
-      <main id="main" ref={main} className="stage">
+  return (
+    <AppShell account={accounts[account]} onReset={reset} attention={home?.attention ?? 0}>
+      {notes.length ? (
+        <p className="sync-note" role="status">
+          {notes.join(" ")}
+        </p>
+      ) : null}
+      <main id="main" ref={main} className={role === "buyer" ? "stage" : "stage stage--wide"}>
         {role === "buyer" && step === "storefront" ? (
           <Storefront
             shop={shops.bakery}
@@ -554,7 +646,7 @@ export function Experience() {
             exampleText={exampleTextFor(example)}
             confirmLabel="Confirm details"
             parse={parse}
-            problems={formProblems.length > 0 ? formProblems : needsEdit ? current.reasons : []}
+            problems={formProblems.length > 0 ? formProblems : needsEdit ? forBuyer(current.reasons) : []}
             onText={(value) => {
               cancelParse();
               setText(value);
@@ -596,33 +688,56 @@ export function Experience() {
           />
         ) : null}
 
-        {role !== "buyer" ? (
-          <ShopWorkspace
-            key={role}
-            view={shopView(workspace, current, role)}
-            locked={null}
+        {!loaded && role !== "buyer" ? <p className="hint" role="status">Loading your workspace…</p> : null}
+
+        {loaded && home && role !== "buyer" ? (
+          <BusinessHome
+            view={home}
+            person={accounts[account].person}
             problem={shopProblem}
+            deferred={deferred}
             onApprove={() => dispatch({ type: "approve", shopId: role, revision: workspace.revision })}
-            onDecline={() => dispatch({ type: "decline", shopId: role, revision: workspace.revision })}
-            onSaveOffer={(offerId, draft) => saveOffer(role, offerId, draft)}
+            onDecline={() => {
+              if (window.confirm("Decline this request? Your items will stay out of this customer's proposals.")) {
+                dispatch({ type: "decline", shopId: role, revision: workspace.revision });
+              }
+            }}
+            onDefer={(on) => {
+              const value = on ? workspace.revision : null;
+              writeDeferred(account, value);
+              setDeferredAt(value);
+            }}
+            onSaveTerms={(offerId, draft) => saveTerms(role, offerId, draft)}
+            goalTool={
+              desk ? (
+                <GoalTool
+                  key={`goal-${workspace.revision}`}
+                  view={desk}
+                  goal={goal}
+                  onAskGoal={askGoal}
+                  onConfirmGoal={confirmGoal}
+                  onCancelGoal={() => {
+                    setPendingGoal(null);
+                    setGoal({ state: "idle", message: null });
+                  }}
+                  onManualGoal={manualGoal}
+                />
+              ) : undefined
+            }
+            recovery={desk ? <RecoveryOptions view={desk} onVerifyCost={verifyCost} /> : undefined}
+            research={
+              desk ? (
+                <PartnerResearch
+                  view={desk}
+                  partner={partner}
+                  onFindPartner={findPartner}
+                  onDismissPartner={dismissPartner}
+                />
+              ) : undefined
+            }
           />
         ) : null}
       </main>
-
-      <footer className="site-footer">
-        <div>
-          <p className="demo-note">
-            <strong>Demo · No order placed.</strong> Shops, prices and approvals are fictional.
-          </p>
-          <p className="demo-note" role="status">
-            {!persistent ? "Session only: this browser is not saving the demo, so a reload starts over. " : ""}
-            {recovered ? "Saved demo data could not be read and was replaced with a fresh start." : ""}
-          </p>
-        </div>
-        <button type="button" className="button button--quiet button--small" onClick={reset}>
-          Reset demo
-        </button>
-      </footer>
-    </div>
+    </AppShell>
   );
 }

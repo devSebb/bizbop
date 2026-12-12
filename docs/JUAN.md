@@ -175,3 +175,65 @@ CONTRACT.md is unchanged. These are requests to its owner. Each lists the smalle
 | 6 | One-day and two-day notice need a clock | Keep `makeDemo('2026-12-12')` fixed and vary the `today` argument. `2026-12-17` passes, `2026-12-18` blocks. `today` is always an Austin `YYYY-MM-DD` string | B09, B11 |
 | 7 | Cake only must leave the bundle flow without implying checkout | No event and no Plan status. The UI returns to the storefront card and leaves the workspace untouched. Confirm | B10 |
 | 8 | Every offer carries `floorCents` in one browser | No schema change. Export a pure selector such as `offersFor(workspace, viewer)` that omits floors the viewer does not own. The buyer view and /api/discover never receive one | B05 |
+
+### 3 · Sample accounts and the business home
+
+```
+STATUS: PASS in a local browser for the account flow below. Not deployed. Live Claude and Tavily not checked
+Time: Dec 12, 2026, 2:55 pm CT
+Agent: Claude Code session in worktree bizbop-accounts, branch build/accounts from upstream/main 8d1de34
+Task: founder request to replace the Demo roles switch with seeded accounts and make the business home the strongest screen
+Cases walked in the browser: B01, B02, B03 (buyer, bakery and florist each in their own route)
+```
+
+**What changed.**
+- `/` is now an account picker.
+- `/buyer`, `/bakery` and `/florist` are separate prerendered routes. Each can open in its own tab.
+- The masthead role switch and ShopWorkspace are gone. Bakery and florist share one business home:
+  - goals with meters;
+  - "Needs your attention", with the agent's recommendation, the bundle lines, payout, cost and kept amount, and the terms it was checked against;
+  - Approve, Edit terms, Defer and Decline;
+  - inventory and private terms with inline edit, including estimated cost;
+  - "Still needed";
+  - agent activity.
+- The florist's uncommitted agent desk work (Claude goal box, recovery options, Tavily partner research) was kept and folded into that home.
+- The repeated Demo and Preview labels were removed. One disclosure lives on the picker and in the account menu.
+- New palette tokens: cream #FAF1E6, paper #FDFAF6, pale sage #E4EFE7, sage #99BC85. Sage is used for fills and dots only, never as text.
+
+**Account separation is UI-level only.**
+- All tabs in one browser share `bizbop.austin.v1`. Each tab follows the others through the `storage` event.
+- Every write re-reads storage, then runs `transition`. A tab that is behind gets "This changed in another window" and adopts the latest version instead of overwriting it.
+- `allowed(account, event)` in src/components/workspace.ts blocks:
+  - the buyer from approving;
+  - a shop from acting for the other shop;
+  - anyone but the florist from setGoal.
+- A shop's home only reads its own terms through `offersFor`.
+- Buyer-visible engine reasons that mention a shop's terms are reworded.
+- This is **not** access control:
+  - every tab can read every saved term through browser tools;
+  - /api/agent receives the whole workspace, including the bakery floor;
+  - the shared scout key holds the florist's lead economics.
+- Defer is per-account screen state for the current revision only. It does not change the proposal.
+
+**Verification (exact reruns).**
+- `npm test`: 51 passed. New tests/accounts.test.ts covers A01 (allow-list), A02 (no cross-shop private terms) and A03 (pending economics).
+- `npm run typecheck`: exit 0.
+- `npm run build`: exit 0, routes `/`, `/buyer`, `/bakery`, `/florist`. The first attempt failed with ENOSPC (disk full). It passed after removing this session's temp files.
+- Browser walk on the dev server, port 3217, at 1280 × 800:
+  1. The buyer example gives "$96 before tax · $4 under budget". Request both items.
+  2. The bakery sees "One opportunity needs you" and approves. A second buyer window updated live to "Pecan Porch Bakes Approved".
+  3. The florist sees $32 − $19 = $13 against its $10 goal and approves. The buyer shows "Both shops approved this proposal".
+  4. Budget 90 gives "$88 … $2 under budget".
+  5. Stale-tab check: saved state was advanced behind the buyer tab, then Request was clicked. requestedRevision stayed null and the tab showed the sync notice.
+  6. Bakery DOM contains none of $28/$22/$19/$14/$13. Florist DOM has no $60.
+- Also looked at 375 × 812 and 1920 × 1080. Console empty.
+
+**Open.**
+- L1 and L2 (live Claude and Tavily): no keys on this machine, so only the unavailable states are reachable.
+- Claude does not write recommendation explanations. They are deterministic text built from engine output, because no explain route exists in the engine lane.
+- Bakery has no Claude goal route.
+- Real keyboard and screen reader pass not done. B04–B15 not re-walked on this branch.
+- PRODUCT.md still says "Skip accounts" and CONTRACT.md says "one active demo writer". Both conflict with this request and need their owners' sign-off.
+- tests/accounts.test.ts and tests/desk.test.ts sit in the engine lane's tests folder. Flagged for Sebastian.
+
+**Handoff.** Branch `build/accounts` in worktree `../bizbop-accounts` (base 8d1de34). Not pushed and not deployed. The founder decides push, PR and deploy.
