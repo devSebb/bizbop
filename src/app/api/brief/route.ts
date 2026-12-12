@@ -24,7 +24,13 @@ cake or bouquet, or a condition that the fields cannot express. Otherwise questi
   for (const key of Object.keys(shape) as (keyof typeof shape)[]) {
     if (!shape[key].safeParse(result.fields[key]).success) result.fields[key] = null;
   }
+  result.question = result.question?.trim() || null;
   if (result.fields.budgetCents === null) result.question = "What is your maximum total before tax?";
   else if (Object.values(result.fields).includes(null)) result.question ||= "Please fill in the missing details.";
+  else if (result.fields.fulfillment !== "pickup" ||
+      result.fields.area?.trim().toLowerCase() !== "east austin" ||
+      !result.fields.wantsCake || !result.fields.wantsFlowers) {
+    result.question ||= "Would a cake and bouquet for pickup in East Austin work for you?";
+  }
   return result;
 });
