@@ -4,7 +4,65 @@
 
 A buyer asks an Austin bakery for cake and flowers. BizBop brings a neighboring florist into the sale, checks the buyer's budget against both shops' terms and assembles a proposal they can approve together. A shop can reach another shop's customers without running a new ad campaign.
 
-This PR contains the plan only. No app or live checks exist yet.
+## Status
+
+A runnable application shell exists. It renders a static, branded storefront page. The bundle engine, the Claude and Tavily routes, the buyer flow and the shop workspace do not exist yet. Shops, prices and approvals are fictional. Nothing is ordered, reserved or charged.
+
+| Area | State |
+|---|---|
+| Next.js shell, design tokens, scripts, lockfile | Working. Evidence in [Juan's log](docs/JUAN.md) |
+| Unit tests | None yet. `npm test` exits 1 with "No test files found" until the engine lane adds `tests/` |
+| Engine (`src/lib`), API routes (`src/app/api`), provider code (`src/server`) | Not started. Owned by the engine lane |
+| Buyer flow, shop workspace, research panel | Not started |
+| Deployment | None |
+
+## Run it
+
+Needs Node 22.12 or newer and npm. The target runtime is Node 22 (`.nvmrc`). The shell was verified on Node 26.8.1 with npm 11.19.0. It has not been run on Node 22 yet.
+
+```sh
+npm ci
+cp .env.example .env.local   # skip if .env.local already exists
+npm run dev                  # http://localhost:3000
+```
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Development server |
+| `npm run build` | Production build. Makes no provider calls |
+| `npm run start` | Serves the production build |
+| `npm run typecheck` | `next typegen && tsc --noEmit` |
+| `npm test` | `vitest run` over `tests/**/*.test.ts`. An empty suite fails on purpose |
+
+Import from `src` with the `@/` alias, for example `@/lib/bundle`. The alias is set in `tsconfig.json` and `vitest.config.mts`.
+
+## Environment
+
+The page builds and renders with no credentials. Only the future API routes need them.
+
+| Variable | Used by |
+|---|---|
+| `ANTHROPIC_API_KEY` | `POST /api/brief`, `POST /api/discover` |
+| `ANTHROPIC_MODEL` | Both routes |
+| `TAVILY_API_KEY` | `POST /api/discover` |
+
+- Type values into `.env.local` yourself in an editor. Never paste a key into chat, a shell command, a log or a commit.
+- `.env.local` is ignored by Git. Each builder keeps their own. `.env.example` stays blank.
+- All three are server-side only. Never add a `NEXT_PUBLIC_` prefix.
+- A set variable does not prove the provider works. Record live checks in the lane logs.
+- Vercel variables are separate and need human authorization.
+
+## Where things live
+
+| Path | Owner | Contents |
+|---|---|---|
+| `package.json`, lockfile, root config, `src/app` (except `api`), `src/components`, `public` | Juan | Shell, screens, styles |
+| `src/lib`, `src/server`, `src/app/api`, `tests` | Sebastian | Contracts, fixtures, engine, routes, tests |
+| `src/app/globals.css` | Juan | Design tokens. Components use the semantic `--color-*`, `--space-*` and `--text-*` variables |
+
+Fonts are self-hosted from `@fontsource-variable/fraunces` and `@fontsource-variable/dm-sans` (OFL-1.1), so a build never fetches fonts.
+
+This is Next.js 16.5, which differs from older versions. Version-matched docs ship in `node_modules/next/dist/docs/`. Read the relevant guide there before writing Next.js code. `next.config.ts` sets `agentRules: false` so `next dev` leaves the shared `AGENTS.md` alone.
 
 ## Start here
 
@@ -13,7 +71,7 @@ This PR contains the plan only. No app or live checks exist yet.
 3. Use [the contract](docs/CONTRACT.md) for shared behavior, [architecture](ARCHITECTURE.md) for implementation, [design](docs/DESIGN.md) for the screens and [acceptance cases](docs/EVALS.md) for proof.
 4. Update [Juan's log](docs/JUAN.md) or [Sebastian's log](docs/SEBASTIAN.md) after each task. Put integrated release evidence in [the demo record](docs/DEMO.md).
 
-## What changed
+## What changed from the earlier plan
 
 | Previous plan | Austin build |
 |---|---|
@@ -23,4 +81,4 @@ This PR contains the plan only. No app or live checks exist yet.
 | Generic lead discovery | Tavily researches a missing local item and Claude explains whether a lead fits |
 | Broad automation roadmap | Save one proposal and its decisions in one browser |
 
-The [Main Street challenge](https://github.com/lakshyaag-tavily/tavily-hackathon-starter/blob/main/IDEAS.md#build-day-challenge-and-tracks) fits finding customers through local partnerships. The [Austin host schedule](https://luma.com/claude-s10y) lists 11:20 am to 3 pm CT on December 12, 2026. Confirm any host changes. Use the remaining time, up to 220 minutes.
+The [Main Street challenge](https://github.com/lakshyaag-tavily/tavily-hackathon-starter/blob/main/IDEAS.md#build-day-challenge-and-tracks) fits finding customers through local partnerships. The [Austin host schedule](https://luma.com/claude-s10y) lists 11:20 am to 3 pm CT on December 12, 2026. Confirm any host changes.
