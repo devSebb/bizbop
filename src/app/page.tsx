@@ -1,5 +1,5 @@
-import { Experience } from "@/components/Experience";
+import { AccountPicker } from "@/components/AccountPicker";
 
 export default function Home() {
-  return <Experience />;
+  return <AccountPicker />;
 }

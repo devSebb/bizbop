@@ -8,15 +8,15 @@ import "@fontsource-variable/dm-sans/index.css";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "BizBop · Pecan Porch Bakes, East Austin",
+  title: "BizBop",
   description:
-    "Shop the neighborhood. Pick up once. A demo of one birthday request, two neighborhood shops and one pickup.",
+    "An AI business development agent for neighborhood shops. Sample accounts with fictional businesses.",
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#fff9ef",
+  themeColor: "#faf1e6",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

@@ -1,7 +1,8 @@
-// Saved demo state for one browser. Only this key is ever read, written or removed.
+// Saved workspace for every account tab in one browser. Only this key is ever read, written or removed.
 // The caller supplies the validator from the shared contract, so nothing unvalidated is trusted.
 
-const KEY = "bizbop.austin.v1";
+export const STORAGE_KEY = "bizbop.austin.v1";
+const KEY = STORAGE_KEY;
 
 export type Loaded<T> = {
   value: T | null;

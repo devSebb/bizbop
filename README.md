@@ -16,6 +16,7 @@ The buyer and shop screens run on the shared engine. A buyer can confirm a reque
 | Claude request parsing (`POST /api/brief`) | Wired. Not yet seen working: the first key tried was rejected by the API for not being scoped to a workspace |
 | Tavily research (`POST /api/discover`) | Search and page extraction return real Austin pages. The Claude check of those pages is blocked by the same key problem, so leads show as unverified |
 | Florist goal, seller decision card, partner search (`/api/agent`) | Built in the engine lane. Not connected to a screen |
+| Sample accounts and business home (`/`, `/buyer`, `/bakery`, `/florist`) | Branch build/accounts. Working in a local browser across tabs. Separation is on screen only, not access control. See [Juan's log](docs/JUAN.md) checkpoint 3 |
 | Deployment | https://bizbop.vercel.app on Vercel project `bizbop`. No provider keys are set there, so parsing and research report unavailable on the live site |
 
 ## Decisions on build day

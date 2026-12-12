@@ -14,9 +14,9 @@ Design for someone shopping on a phone with one hand. Lead with the cake and the
 
 - **Product images.** The shared `Art` component uses local WebPs generated with Codex for the fictional shops. Keep the cake, candle flames and stand inside the center square of the 3:2 bakery image. Both bouquet images use the same sage backdrop and camera distance so the three-bloom Petite looks smaller than Garden even in an 88px shop thumbnail.
 - **One screen at a time.** Storefront, request and review replace each other instead of stacking. Focus moves to the new heading after each change. Each has a text back link.
-- **Demo roles in the masthead.** A labeled three-way switch stays visible on every screen. It wraps under the wordmark on a phone.
+- **Sample accounts, not demo roles.** December 12 founder request: the role switch is replaced by an account picker at `/` and one route per account. Each opens in its own tab. Separation is on screen only. One disclosure sits on the picker and in the account menu instead of Demo labels on every screen.
+- **Business home.** Goals with meters, one "Needs your attention" card with the agent's recommendation, economics and checked terms, private inventory and terms, still needed, and agent activity. Palette adds cream #FAF1E6, paper #FDFAF6 and pale sage #E4EFE7. Sage #99BC85 is used for fills and dots only.
 - **Display-only components.** Screens take ready-to-show text defined in src/components/view.ts. They hold no prices, totals or statuses of their own. One adapter maps the engine's output into those shapes.
-- **Preview is labeled.** Until the engine is connected the review screen carries a visible Preview notice and “Request both items” is disabled with the reason beside it.
 - **Tokens.** Color, type, spacing, radius, shadow and motion live as custom properties at the top of src/app/globals.css. Components use the semantic names.
 
 ## Review
