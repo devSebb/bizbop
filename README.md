@@ -30,7 +30,7 @@ Made December 12 with the founder on the devSebb machine. Where a line in [docs/
 6. **Contract before logic.** The engine lane first answers the eight questions at the end of docs/JUAN.md inside docs/CONTRACT.md, then publishes the types, fixture and function signatures as its first SHA. The screens are wired against that SHA.
 7. **Screens hold no business rules.** Components take display-ready text (`src/components/view.ts`). Prices, totals, eligibility, statuses and approvals come only from the engine.
 8. **Deployment.** Vercel project `bizbop` at https://bizbop.vercel.app, deployed by hand with `vercel deploy --prod` from the experience lane. It is not connected to Git. Provider keys go into Vercel only with the founder's approval.
-9. **Illustrations for now.** Product images are original SVG drawings because image generation was unavailable. See [docs/DESIGN.md](docs/DESIGN.md).
+9. **Product images.** The cake and two bouquets use original AI-generated images stored in `public/products`. They depict the fictional demo offers, not real shop inventory. See [docs/DESIGN.md](docs/DESIGN.md).
 
 ## Engine lane: start here
 

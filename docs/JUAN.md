@@ -21,6 +21,14 @@ Current — J3 and J4 PARTIAL, merged to `main` at 1043d6e (PR #8) at 2:27 pm CT
 
 ## Checkpoints
 
+### J2 image follow-up · product photos
+
+Started Dec 12, 2:09 pm CT, `feat/bizbop-product-photos` from `250dab6`. Expected: local cake, Garden and visibly smaller Petite images on the storefront, buyer review and shop previews, without distortion. Visual checks only, not B01/B03 acceptance.
+
+Baseline: `npm ci`, `npm run dev -- --hostname 127.0.0.1 --port 3296`, then Add flowers → Use the example → View the reference bundle → Bakery → Florist. At 390 × 844 and 1280 × 720 the inline drawings rendered without broken URLs or horizontal overflow. `npm test` exited 1 (no tests at that SHA). The default generator returned “Invalid credential”. With the founder’s OK, Codex generated all three originals. Converted them to WebP and checked the center crops at 88, 120 and 266 px. Fast-forwarded to `d97339d` after PR #7 added the engine and tests.
+
+**Verified Dec 12, 2:25 pm CT · `00726e327b922c6e333e2cb8b8240b5cce49dc9c`.** `npm run typecheck`, `npm run build` and `npm test` passed (19 offline tests). `npm run start -- --hostname 127.0.0.1 --port 3297`, GET `/`, then repeat the preview steps above at 375 × 667, 390 × 844, 844 × 390, 768 × 1024 and 1280 × 720. On short screens scroll to each product. An initial check timed out waiting for offscreen lazy images; each decoded when scrolled into view. No failed image requests or horizontal overflow. Hero showed the flames and stand; review images were 120px or 267px square. Both 88px florist thumbnails were distinct. Both storefront actions fit at 390 × 844, 768 × 1024 and 1280 × 720. Review found no blockers. Next: merge the photo PR with the experience work and recheck the $88 Petite review on the integrated UI. No deployment or live checks.
+
 ### 1 · J1 shell
 
 ```

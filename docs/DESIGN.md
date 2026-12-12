@@ -1,6 +1,6 @@
 # An Austin birthday pickup
 
-Design for someone shopping on a phone with one hand. Lead with the cake and the florist's work. Use warm paper (#FFF9EF), dark plum (#321D32), deep green (#185442) and peach accents (#FFC7A8). Pair a sturdy serif display face with simple sans-serif controls. Use original cake and bouquet illustrations or authorized photography. Keep seller names legible at projector distance. Give both shops equal prominence in the finished bundle.
+Design for someone shopping on a phone with one hand. Lead with the cake and the florist's work. Use warm paper (#FFF9EF), dark plum (#321D32), deep green (#185442) and peach accents (#FFC7A8). Pair a sturdy serif display face with simple sans-serif controls. Use original product imagery or authorized photography. Keep seller names legible at projector distance. Give both shops equal prominence in the finished bundle.
 
 ## One page, five states
 
@@ -12,7 +12,7 @@ Design for someone shopping on a phone with one hand. Lead with the cake and the
 
 ## Decisions made while building
 
-- **Illustrations, not photographs.** The cake and both bouquets are original inline SVG drawings in src/components/shared/illustrations.tsx. Image generation was tried on December 12 and failed with an invalid credential. Photography can replace a drawing later through the same `Art` slot. Cake sits on a warm wash, flowers on a cool one. The Petite drawing is visibly smaller than the Garden one.
+- **Product images.** The shared `Art` component uses local WebPs generated with Codex for the fictional shops. Keep the cake, candle flames and stand inside the center square of the 3:2 bakery image. Both bouquet images use the same sage backdrop and camera distance so the three-bloom Petite looks smaller than Garden even in an 88px shop thumbnail.
 - **One screen at a time.** Storefront, request and review replace each other instead of stacking. Focus moves to the new heading after each change. Each has a text back link.
 - **Demo roles in the masthead.** A labeled three-way switch stays visible on every screen. It wraps under the wordmark on a phone.
 - **Display-only components.** Screens take ready-to-show text defined in src/components/view.ts. They hold no prices, totals or statuses of their own. One adapter maps the engine's output into those shapes.
