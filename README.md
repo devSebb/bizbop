@@ -13,10 +13,10 @@ The buyer and shop screens run on the shared engine. A buyer can confirm a reque
 | Next.js shell, design tokens, scripts, lockfile | Working. Evidence in [Juan's log](docs/JUAN.md) |
 | Engine, fixture, contracts (`src/lib`) | Working. 19 unit tests pass with `npm test` |
 | Storefront, request, review, approvals, budget change, stock gap, saved state, reset | Working in the browser for B01–B04 and B06. Other cases not walked yet |
-| Claude request parsing (`POST /api/brief`) | Wired. Not yet seen working: the first key tried was rejected by the API for not being scoped to a workspace |
-| Tavily research (`POST /api/discover`) | Search and page extraction return real Austin pages. The Claude check of those pages is blocked by the same key problem, so leads show as unverified |
+| Claude request parsing (`POST /api/brief`) | Working locally and on the live site with a workspace-scoped key |
+| Tavily research (`POST /api/discover`) | Working locally and on the live site. In the runs so far the pages found had no sentence supporting a price or pickup rule, so leads show as questions to ask the shop |
 | Florist goal, seller decision card, partner search (`/api/agent`) | Built in the engine lane. Not connected to a screen |
-| Deployment | https://bizbop.vercel.app on Vercel project `bizbop`. No provider keys are set there, so parsing and research report unavailable on the live site |
+| Deployment | https://bizbop.vercel.app on Vercel project `bizbop`, with the three provider variables set in production. The public URL can spend provider quota |
 
 ## Decisions on build day
 
