@@ -31,7 +31,9 @@ export function route<T extends z.ZodType>(schema: T, ms: number,
     if (Number(req.headers.get("content-length")) > 32768) return invalid();
     const raw = await req.text().catch(() => "");
     if (!raw || raw.length > 32768) return invalid();
-    const parsed = schema.safeParse(await Promise.resolve().then(() => JSON.parse(raw)).catch(() => null));
+    let body: unknown;
+    try { body = JSON.parse(raw); } catch { return invalid(); }
+    const parsed = schema.safeParse(body);
     if (!parsed.success) return invalid();
     const signal = AbortSignal.any([req.signal, AbortSignal.timeout(ms)]);
     try {

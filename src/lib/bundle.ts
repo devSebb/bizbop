@@ -40,7 +40,8 @@ export function plan(w: Workspace, today: string): Plan {
   const cake = eligible.find(o => o.id === "cake12" && (o.serves ?? 0) >= b.guests);
   const flowers = eligible.filter(o => o.shopId === "florist")
     .sort((a, b) => Number(b.id === "garden") - Number(a.id === "garden"));
-  if (!cake) return blocked("cake", "No eligible cake for this group.", flowers.at(-1));
+  if (!cake) return blocked("cake", "No eligible cake for this group.",
+    flowers.slice().sort((a, b) => a.priceCents - b.priceCents)[0]);
   if (!flowers.length) return blocked("flowers", possible.some(o => o.shopId === "florist")
     ? "No bouquet fits the shop's terms." : "No bouquet is available for this request.", cake);
 

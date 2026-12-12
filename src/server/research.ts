@@ -56,7 +56,7 @@ const findings = z.object({ items: z.array(z.object({
 
 function quotedPrice(excerpt: string, raw: string | null) {
   if (!raw || /\b(from|starting|starts|per|deposit|minimum|as low as|off)\b|[–—]|\d\s*-/i.test(excerpt)) return null;
-  const prices = excerpt.match(/\$[0-9]+(?:\.[0-9]{1,2})?(?![\d.,])/g);
+  const prices = excerpt.match(/\$[0-9]+(?:\.[0-9]{1,2})?(?!\d|[.,]\d)/g);
   if (prices?.length !== 1 || raw !== prices[0]) return null;
   return parseMoney(raw.slice(1)) || null;
 }

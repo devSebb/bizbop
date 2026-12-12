@@ -67,6 +67,7 @@ export function sellerDecision(w: Workspace, today: string) {
     }
     return result("hold", p.reasons[0]);
   }
+  if (w.brief) return result("hold", "Review the customer's request before taking action.");
   return prospectOffer(w, today)
     ? result("prospect", "Capacity available. Look for an Austin bakery that takes celebration orders.")
     : result("hold", "Check your stock, notice and contribution before looking for partners.");
@@ -74,7 +75,7 @@ export function sellerDecision(w: Workspace, today: string) {
 
 // A public business is a potential partner. Check the seller's own capacity before searching.
 export function prospectOffer(w: Workspace, today: string) {
-  return w.offers.filter(o => o.shopId === "florist" && o.available > 0 &&
+  return w.offers.filter(o => o.shopId === "florist" && o.available > 0 && o.handoffConfirmed &&
     o.priceCents >= o.floorCents && o.variableCostCents !== null &&
     o.priceCents - o.variableCostCents >= w.minContributionCents &&
     Date.parse(o.date) - Date.parse(today) >= o.leadDays * 86400000)
