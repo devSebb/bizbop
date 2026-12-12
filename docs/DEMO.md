@@ -27,3 +27,4 @@ Juan owns this section. Every item starts open. Add a row with tester, time, tes
 
 | Time CT | Tester | SHA | Check | Observed result | Evidence | Open issue |
 |---|---|---|---|---|---|---|
+| Dec 12, 1:54 pm | Claude Code session, Juan's lane | 0eecea2aa9918276241d09c77eddbda2dbc9a3fb | Preview deploy only. No B or L case. `vercel inspect https://bizbop.vercel.app`, then a browser pass on the live URL | Deployment dpl_4M43YjU2Jm5cUjMDpGKEsdZHBC1s Ready on project `bizbop`. Storefront, request form, labeled Preview review and shop views load. Console empty | [Juan's log](JUAN.md), checkpoint 2 | Not the integrated candidate. No engine, routes, tests or provider keys. Every box above stays open |
