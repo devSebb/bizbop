@@ -1,6 +1,6 @@
 # Sebastian · matching and live research
 
-Current — pending. Next — S1. Blockers — none recorded. Follow [the pair plan](PAIR.md).
+Current — S1 on build/engine from merged a0ceee0. Juan is taking the engine lane while Sebastián owns the UI in PR 5. The file name tracks the original lane. Expect the UI to consume typed prices, revision decisions and shop projections without duplicating arithmetic (B01–B11, B15). Provider and browser observations remain open.
 
 - [ ] S1 Confirm shared SHA and provider access. Publish contract types, fixture and signatures. Incorporate the shell SHA and verify npm ci.
 - [ ] S2 Implement plan and transition. Run B01–B04. Share tested engine SHA and exact imports with Juan.
