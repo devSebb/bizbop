@@ -18,7 +18,7 @@ A runnable application shell exists. It renders a static, branded storefront pag
 
 ## Run it
 
-Needs Node 22.12 or newer and npm. The target runtime is Node 22 (`.nvmrc`). The shell was verified on Node 26.8.1 with npm 11.19.0. It has not been run on Node 22 yet.
+Needs Node 22.12 or newer and npm. The target runtime is Node 22 (`.nvmrc`). The shell was verified from a clean clone on Node 26.8.1 with npm 11.19.0. Typecheck and build also pass on Node 22.24.0, run with `npx -p node@22` against the same install.
 
 ```sh
 npm ci
