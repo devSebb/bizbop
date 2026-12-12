@@ -71,6 +71,8 @@ const fieldProblems: Record<string, string> = {
   pickupTime: "Choose a pickup time.",
   area: "Enter the pickup area.",
   fulfillment: "Choose pickup or delivery.",
+  wantsCake: "Say whether you want a cake.",
+  wantsFlowers: "Say whether you want flowers.",
 };
 
 const gapHeadlines: Record<NonNullable<Plan["gap"]>, string> = {
@@ -122,17 +124,17 @@ const researchNotes: Record<string, string | null> = {
 
 type ParsedFields = z.infer<typeof briefReply>["fields"];
 
-// Unknown facts from Claude stay unknown: a null never overwrites or invents a value,
-// and an unknown fulfillment clears the choice so the buyer must make it.
-function fieldsFromParse(parsed: ParsedFields, base: BriefFields): BriefFields {
+// Unknown facts from Claude stay unknown. A null becomes an empty field or an unanswered
+// choice that the buyer must fill in before confirming. Nothing is assumed.
+function fieldsFromParse(parsed: ParsedFields): BriefFields {
   return {
     guests: parsed.guests === null ? "" : String(parsed.guests),
     budget: parsed.budgetCents === null ? "" : centsToInput(parsed.budgetCents),
     date: parsed.date ?? "",
     pickupTime: parsed.pickupTime ?? "",
     area: parsed.area ?? "",
-    wantsCake: parsed.wantsCake ?? base.wantsCake,
-    wantsFlowers: parsed.wantsFlowers ?? base.wantsFlowers,
+    wantsCake: parsed.wantsCake,
+    wantsFlowers: parsed.wantsFlowers,
     fulfillment: parsed.fulfillment ?? "",
   };
 }
@@ -314,7 +316,7 @@ export function Experience() {
   const query = useMemo(() => discoveryFor(workspace, today), [workspace, today]);
 
   const main = useRef<HTMLElement>(null);
-  const shownStep = useRef<BuyerStep>(step);
+  const shownScreen = useRef("storefront");
   const parseCall = useRef<AbortController | null>(null);
   const researchCall = useRef<AbortController | null>(null);
 
@@ -341,13 +343,6 @@ export function Experience() {
     setPersistent(save(workspace));
   }, [loaded, workspace]);
 
-  // Move focus to the new screen's heading when the buyer step changes.
-  useEffect(() => {
-    if (shownStep.current === step) return;
-    shownStep.current = step;
-    main.current?.querySelector<HTMLElement>("h1")?.focus();
-  }, [step]);
-
   // A new revision makes earlier research stale, including a reply still in flight.
   useEffect(() => {
     researchCall.current?.abort();
@@ -361,8 +356,20 @@ export function Experience() {
     setWorkspace((before) => transition(before, event, today));
   };
 
+  // Any edit, example, confirmation or screen change makes an in-flight parse stale.
+  const cancelParse = () => {
+    parseCall.current?.abort();
+    parseCall.current = null;
+    setParse(parseIdle);
+  };
+
   const confirmDetails = () => {
-    const result = parseBriefFields({ ...fields, fulfillment: fields.fulfillment === "" ? null : fields.fulfillment });
+    cancelParse();
+    // An unanswered choice is passed through as null so the contract's own validation rejects it.
+    const result = parseBriefFields({
+      ...fields,
+      fulfillment: fields.fulfillment === "" ? null : fields.fulfillment,
+    } as Parameters<typeof parseBriefFields>[0]);
     if (!result.success) {
       const problems = result.error.issues.map((issue) => fieldProblems[String(issue.path[0])] ?? "Check the details.");
       setFormProblems([...new Set(problems)]);
@@ -388,7 +395,8 @@ export function Experience() {
 
   const saveOffer = (shop: ShopId, offerId: string, draft: OfferDraft) => {
     const floorCents = parseMoney(draft.minimum);
-    if (!/^\d+$/.test(draft.units.trim()) || floorCents === null || floorCents <= 0) {
+    const units = /^\d+$/.test(draft.units.trim()) ? Number(draft.units.trim()) : Number.NaN;
+    if (!Number.isSafeInteger(units) || floorCents === null || floorCents <= 0) {
       setShopProblem("Enter whole units and a minimum payout in dollars, like 28 or 27.50.");
       return;
     }
@@ -399,7 +407,7 @@ export function Experience() {
       type: "updateOffer",
       shopId: shop,
       offerId: offer.id,
-      patch: { available: Number(draft.units.trim()), floorCents, handoffConfirmed: draft.handoff },
+      patch: { available: units, floorCents, handoffConfirmed: draft.handoff },
       revision: workspace.revision,
     });
   };
@@ -427,7 +435,7 @@ export function Experience() {
       setParse({ ...parseIdle, state: "error", message: reply.message });
       return;
     }
-    setFields((before) => fieldsFromParse(reply.data.fields, before));
+    setFields(fieldsFromParse(reply.data.fields));
     setFormProblems([]);
     setParse({ ...parseIdle, question: reply.data.question });
   };
@@ -493,6 +501,7 @@ export function Experience() {
   };
 
   const go = (next: BuyerStep) => {
+    cancelParse();
     setCakeOnly(false);
     setStep(next);
   };
@@ -502,6 +511,17 @@ export function Experience() {
   // A confirmed request the engine cannot plan for goes back to the form with its reasons.
   const needsEdit = step === "result" && current.status === "edit";
   const showForm = step === "request" || needsEdit;
+  const screen = role !== "buyer" ? "shop" : step === "storefront" ? "storefront" : showForm ? "form" : review ? "review" : "gap";
+
+  // Move focus to the new heading whenever the buyer's screen changes, including a form
+  // that turns into a review or a review that turns into a gap. Role changes leave focus
+  // on the role switch so arrow keys keep working.
+  useEffect(() => {
+    const before = shownScreen.current;
+    shownScreen.current = screen;
+    if (before === screen || before === "shop" || screen === "shop") return;
+    main.current?.querySelector<HTMLElement>("h1")?.focus();
+  }, [screen]);
 
   return (
     <div className="shell">
@@ -521,6 +541,7 @@ export function Experience() {
             item={cake?.serves ? `Birthday cake for ${cake.serves}` : "Birthday cake"}
             price={cake ? formatCents(cake.priceCents) : ""}
             cakeOnly={cakeOnly}
+            resume={workspace.brief !== null}
             onAddFlowers={() => go(workspace.brief ? "result" : "request")}
             onKeepCakeOnly={() => setCakeOnly(true)}
           />
@@ -534,9 +555,16 @@ export function Experience() {
             confirmLabel="Confirm details"
             parse={parse}
             problems={formProblems.length > 0 ? formProblems : needsEdit ? current.reasons : []}
-            onText={setText}
-            onFields={setFields}
+            onText={(value) => {
+              cancelParse();
+              setText(value);
+            }}
+            onFields={(value) => {
+              cancelParse();
+              setFields(value);
+            }}
             onUseExample={() => {
+              cancelParse();
               setText(exampleTextFor(example));
               setFields(fieldsFromBrief(example));
               setFormProblems([]);
@@ -570,6 +598,7 @@ export function Experience() {
 
         {role !== "buyer" ? (
           <ShopWorkspace
+            key={role}
             view={shopView(workspace, current, role)}
             locked={null}
             problem={shopProblem}

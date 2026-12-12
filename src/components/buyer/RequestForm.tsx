@@ -158,18 +158,18 @@ export function RequestForm({
             <label className="check">
               <input
                 type="checkbox"
-                checked={fields.wantsCake}
+                checked={fields.wantsCake === true}
                 onChange={(event) => set("wantsCake", event.target.checked)}
               />
-              <span>Cake</span>
+              <span>Cake{fields.wantsCake === null ? " (not stated, please choose)" : ""}</span>
             </label>
             <label className="check">
               <input
                 type="checkbox"
-                checked={fields.wantsFlowers}
+                checked={fields.wantsFlowers === true}
                 onChange={(event) => set("wantsFlowers", event.target.checked)}
               />
-              <span>Flowers</span>
+              <span>Flowers{fields.wantsFlowers === null ? " (not stated, please choose)" : ""}</span>
             </label>
           </div>
         </fieldset>

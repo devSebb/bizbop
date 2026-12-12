@@ -39,6 +39,9 @@ export function BundleReview({
     setBudget(view.budget);
   }, [view.budget]);
 
+  // An edited but un-applied budget means the terms on screen are not the confirmed terms.
+  const dirty = locked === null && budget.trim() !== view.budget;
+
   const submitBudget = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     onBudget(budget);
@@ -58,7 +61,7 @@ export function BundleReview({
         className="section-title"
         aria-describedby={notice ? "review-notice" : undefined}
       >
-        {titles[status]}
+        {dirty ? titles.proposed : titles[status]}
       </h1>
 
       {notice ? (
@@ -104,6 +107,15 @@ export function BundleReview({
               <button type="submit" className="button button--quiet button--small">
                 Update budget
               </button>
+              {dirty ? (
+                <button
+                  type="button"
+                  className="button button--quiet button--small"
+                  onClick={() => setBudget(view.budget)}
+                >
+                  Undo
+                </button>
+              ) : null}
               <p className="form-error" role="alert">
                 {budgetError ?? ""}
               </p>
@@ -133,7 +145,14 @@ export function BundleReview({
             </div>
           </dl>
 
-          {status !== "proposed" ? (
+          {dirty ? (
+            <p className="summary-state" role="status">
+              <strong>Budget edited, not applied.</strong> Update the budget or undo the change. Requests, decisions
+              and the pickup summary are hidden until then.
+            </p>
+          ) : null}
+
+          {!dirty && status !== "proposed" ? (
             <ul className="decisions" aria-label="Shop decisions">
               {view.decisions.map((decision) => (
                 <li key={decision.shop} className={decision.approved ? "decision decision--yes" : "decision"}>
@@ -144,7 +163,7 @@ export function BundleReview({
             </ul>
           ) : null}
 
-          {status === "proposed" ? (
+          {!dirty && status === "proposed" ? (
             <>
               <div className="actions">
                 <button
@@ -167,13 +186,13 @@ export function BundleReview({
             </>
           ) : null}
 
-          {status === "pending" ? (
+          {!dirty && status === "pending" ? (
             <p className="summary-state" role="status">
               Requested. Waiting for both shops to approve this version.
             </p>
           ) : null}
 
-          {status === "ready" ? (
+          {!dirty && status === "ready" ? (
             <p className="summary-state" role="status">
               <strong>Demo · No order placed.</strong> One pickup at the bakery is agreed in this simulation.
             </p>

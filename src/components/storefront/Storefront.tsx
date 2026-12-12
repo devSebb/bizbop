@@ -6,11 +6,22 @@ type StorefrontProps = {
   item: string;
   price: string;
   cakeOnly: boolean;
+  // A confirmed request already exists, so the main action reopens it.
+  resume: boolean;
   onAddFlowers: () => void;
   onKeepCakeOnly: () => void;
 };
 
-export function Storefront({ shop, area, item, price, cakeOnly, onAddFlowers, onKeepCakeOnly }: StorefrontProps) {
+export function Storefront({
+  shop,
+  area,
+  item,
+  price,
+  cakeOnly,
+  resume,
+  onAddFlowers,
+  onKeepCakeOnly,
+}: StorefrontProps) {
   return (
     <section className="storefront" aria-labelledby="storefront-title">
       <div className="art-frame art-frame--hero">
@@ -29,12 +40,12 @@ export function Storefront({ shop, area, item, price, cakeOnly, onAddFlowers, on
           <span className="price-note">before tax</span>
         </p>
         <p className="lede">
-          A florist down the street can add flowers to this cake. You pick up both at the bakery, in one stop.
+          See whether a florist down the street can add flowers to this cake, for one pickup at the bakery.
         </p>
 
         <div className="actions">
           <button type="button" className="button" onClick={onAddFlowers}>
-            Add flowers from a neighbor
+            {resume ? "View current request" : "Add flowers from a neighbor"}
           </button>
           <button type="button" className="button button--quiet" onClick={onKeepCakeOnly}>
             Keep cake only

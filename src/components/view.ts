@@ -75,8 +75,9 @@ export type BriefFields = {
   date: string;
   pickupTime: string;
   area: string;
-  wantsCake: boolean;
-  wantsFlowers: boolean;
+  // Null means the buyer's words did not say. It must be answered before confirming.
+  wantsCake: boolean | null;
+  wantsFlowers: boolean | null;
   // Empty means not chosen yet. Delivery is kept as asked and never turned into pickup.
   fulfillment: "pickup" | "delivery" | "";
 };
