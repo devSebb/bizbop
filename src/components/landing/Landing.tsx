@@ -11,7 +11,8 @@ export type ShopperCard = {
   name: string;
   initials: string;
   story: string;
-  ask: string;
+  // Null until the browser has loaded, because the request names a date.
+  ask: string | null;
   outcome: string;
 };
 
@@ -183,7 +184,7 @@ export function Landing({
           Start from a sample shopper
         </h2>
         <p className="band-lede">
-          Pick someone and their request is filled in for you. Each one ends a different way.
+          Pick someone and their request is filled in for you. The tag shows where it leads with today's shop terms.
         </p>
         <ul className="shoppers">
           {shoppers.map((shopper) => (
@@ -197,7 +198,7 @@ export function Landing({
                   <p className="shopper-story">{shopper.story}</p>
                 </div>
               </div>
-              <p className="shopper-ask">“{shopper.ask}”</p>
+              {shopper.ask ? <p className="shopper-ask">“{shopper.ask}”</p> : null}
               <p className="tag">{shopper.outcome}</p>
               <button type="button" className="button button--quiet button--small" onClick={() => onShopAs(shopper.id)}>
                 Shop as {shopper.name.split(" ")[0]}
@@ -264,13 +265,14 @@ type BusinessStartProps = {
   waiting: Record<ShopId, string>;
   canSeed: boolean;
   seedLabel: string;
-  seedName: string;
+  // Why nothing can be sent, when that is the case.
+  seedNote: string | null;
   onSeed: () => void;
   onOpenShop: (shop: ShopId) => void;
   onBack: () => void;
 };
 
-export function BusinessStart({ businesses, waiting, canSeed, seedLabel, seedName, onSeed, onOpenShop, onBack }: BusinessStartProps) {
+export function BusinessStart({ businesses, waiting, canSeed, seedLabel, seedNote, onSeed, onOpenShop, onBack }: BusinessStartProps) {
   const open = businesses.filter((business) => business.shopId !== null);
   const joining = businesses.filter((business) => business.shopId === null);
   return (
@@ -306,8 +308,9 @@ export function BusinessStart({ businesses, waiting, canSeed, seedLabel, seedNam
       <div className="seed">
         <div>
           <h2 className="subhead">Nothing to review yet?</h2>
-          <p>
-            Send both shops a sample request from {seedName}: a birthday cake and a bouquet for one pickup.
+          <p>Send both shops a request to review: a birthday cake and a bouquet for one pickup.</p>
+          <p className="seed-note" role="status">
+            {seedNote ?? ""}
           </p>
         </div>
         <button type="button" className="button button--quiet" onClick={onSeed} disabled={!canSeed}>

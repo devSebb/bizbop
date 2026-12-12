@@ -10,8 +10,6 @@ export type Shopper = {
   name: string;
   initials: string;
   story: string;
-  // What this request shows once it is confirmed.
-  outcome: string;
   brief: (base: Brief) => Brief;
 };
 
@@ -21,7 +19,6 @@ export const shoppers: Shopper[] = [
     name: "Maya Okafor",
     initials: "MO",
     story: "Her sister turns thirty and the whole family is coming over.",
-    outcome: "Cake and the full bouquet fit the budget",
     brief: (base) => ({ ...base, guests: 12, budgetCents: 10000 }),
   },
   {
@@ -29,7 +26,6 @@ export const shoppers: Shopper[] = [
     name: "Devon Reyes",
     initials: "DR",
     story: "A porch party for a roommate, on a tighter budget.",
-    outcome: "A smaller bouquet lands exactly on budget",
     brief: (base) => ({ ...base, guests: 10, budgetCents: 8800 }),
   },
   {
@@ -37,7 +33,6 @@ export const shoppers: Shopper[] = [
     name: "Priya Shah",
     initials: "PS",
     story: "Wants cake and flowers for her dad without overspending.",
-    outcome: "Nothing fits, so BizBop says why and looks further",
     brief: (base) => ({ ...base, guests: 12, budgetCents: 7500 }),
   },
   {
@@ -45,7 +40,6 @@ export const shoppers: Shopper[] = [
     name: "Theo Lindqvist",
     initials: "TL",
     story: "Planning a big backyard birthday for the whole team.",
-    outcome: "The cake is too small for this group",
     brief: (base) => ({ ...base, guests: 20, budgetCents: 12000 }),
   },
 ];

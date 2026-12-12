@@ -295,6 +295,17 @@ function shopView(workspace: Workspace, current: Plan, shop: ShopId): ShopView {
   };
 }
 
+// What a sample shopper's request leads to right now, read from the engine's plan
+// for the current shop terms. Never a promise written ahead of time.
+function outcomeFor(result: Plan): string {
+  if (result.status === "blocked") return result.gap ? gapHeadlines[result.gap] : "This bundle cannot be completed";
+  if (result.status === "edit") return "Needs a few more details";
+  if (result.offerIds.includes("garden")) return "Cake and the full bouquet fit the budget";
+  return result.remainingCents === 0 ? "A smaller bouquet lands exactly on budget" : "A smaller bouquet fits the budget";
+}
+
+const viewHashes = ["#shop", "#business", "#bakery", "#florist"];
+
 const parseIdle: ParseView = { available: true, state: "idle", message: null, question: null };
 
 export function Experience() {
@@ -341,21 +352,32 @@ export function Experience() {
       }
     }
     // Deep links: /#shop, /#business, /#bakery and /#florist open that part directly.
-    const hash = window.location.hash.slice(1);
-    if (hash === "shop") setView("app");
-    else if (hash === "business") setView("business");
-    else if (hash === "bakery" || hash === "florist") {
-      setRole(hash);
-      setView("app");
-    }
+    // Back and Forward move between the same places.
+    const applyHash = () => {
+      const hash = window.location.hash.slice(1);
+      if (hash === "shop") {
+        setRole("buyer");
+        setView("app");
+      } else if (hash === "business") setView("business");
+      else if (hash === "bakery" || hash === "florist") {
+        setRole(hash);
+        setView("app");
+      } else setView("home");
+    };
+    applyHash();
     setLoaded(true);
+    window.addEventListener("popstate", applyHash);
+    return () => window.removeEventListener("popstate", applyHash);
   }, []);
 
-  // Keep the address in step with the screen so a reload or a shared link lands in the same place.
+  // Keep the address in step with the screen so a reload or a shared link lands in the same
+  // place. On the landing page, section links such as #how are left alone.
   useEffect(() => {
     if (!loaded) return;
-    const hash = view === "home" ? "" : view === "business" ? "#business" : role === "buyer" ? "#shop" : `#${role}`;
-    window.history.replaceState(null, "", hash || window.location.pathname + window.location.search);
+    const target = view === "home" ? "" : view === "business" ? "#business" : role === "buyer" ? "#shop" : `#${role}`;
+    const now = window.location.hash;
+    if (now === target || (target === "" && !viewHashes.includes(now))) return;
+    window.history.pushState(null, "", target || window.location.pathname + window.location.search);
   }, [loaded, view, role]);
 
   useEffect(() => {
@@ -560,13 +582,17 @@ export function Experience() {
     setView("app");
   };
 
-  // Gives the shops something to review: the sample request, confirmed and sent to both.
+  // Gives the shops something to review. A request the shopper already confirmed is sent as it
+  // is; only an empty workspace gets the sample. Nothing changes unless the engine has a bundle
+  // to propose, so a blocked request is never half applied.
   const sendSampleRequest = () => {
+    if (!canSeed) return;
     setWorkspace((before) => {
-      const confirmed = transition(before, { type: "confirm", brief: example }, today);
-      return transition(confirmed, { type: "request", revision: confirmed.revision }, today);
+      const base = before.brief ? before : transition(before, { type: "confirm", brief: example }, today);
+      if (plan(base, today).status !== "proposed") return before;
+      return transition(base, { type: "request", revision: base.revision }, today);
     });
-    setFields(fieldsFromBrief(example));
+    if (!workspace.brief) setFields(fieldsFromBrief(example));
     setStep("result");
   };
 
@@ -580,6 +606,9 @@ export function Experience() {
   const inApp = view === "app";
   const asBuyer = inApp && role === "buyer";
   const requested = current.status === "pending" || current.status === "ready";
+  // What the shop picker's request button would send: the confirmed request, or the sample.
+  const seedPlan = workspace.brief ? current : plan({ ...workspace, brief: example }, today);
+  const canSeed = seedPlan.status === "proposed";
   const waitingFor = (shop: ShopId) =>
     workspace.excludedShopIds.includes(shop)
       ? "You declined the last request"
@@ -598,10 +627,12 @@ export function Experience() {
     const before = shownScreen.current;
     shownScreen.current = screen;
     if (before === screen) return;
-    // The landing page is long. Every new screen starts at its top.
-    if (before === "home" || screen === "home" || before === "business" || screen === "business") window.scrollTo(0, 0);
-    if (before === "shop" || screen === "shop") return;
-    main.current?.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
+    // Leaving or entering the landing page or the shop picker starts the new screen at its top.
+    const paged = [before, screen].some((name) => name === "home" || name === "business");
+    if (paged) window.scrollTo(0, 0);
+    // Switching roles inside the app leaves focus on the role switch.
+    else if (before === "shop" || screen === "shop") return;
+    main.current?.querySelector<HTMLElement>("h1")?.focus({ preventScroll: paged });
   }, [screen]);
 
   return (
@@ -640,13 +671,15 @@ export function Experience() {
             items={offersFor(workspace, "buyer").map(itemView)}
             pickup={`${shops.bakery}, ${formatTime(example.pickupTime)}`}
             resume={workspace.brief !== null}
-            shoppers={shoppers.map(({ id, name, initials, story, outcome, brief }) => ({
+            shoppers={shoppers.map(({ id, name, initials, story, brief }) => ({
               id,
               name,
               initials,
               story,
-              outcome,
-              ask: exampleTextFor(brief(example)),
+              outcome: outcomeFor(plan({ ...workspace, brief: brief(example) }, today)),
+              // The request names a date, and the server's clock may be a day off from the
+              // browser's. Show it once the browser has loaded.
+              ask: loaded ? exampleTextFor(brief(example)) : null,
             }))}
             businesses={businesses}
             onBuy={startBuying}
@@ -663,15 +696,17 @@ export function Experience() {
           <BusinessStart
             businesses={businesses}
             waiting={{ bakery: waitingFor("bakery"), florist: waitingFor("florist") }}
-            canSeed={!requested && workspace.excludedShopIds.length === 0}
+            canSeed={canSeed}
             seedLabel={
               requested
                 ? "A request is already waiting"
-                : workspace.excludedShopIds.length > 0
-                  ? "Start over to send another"
-                  : "Send a sample request"
+                : !canSeed
+                  ? "Nothing to send right now"
+                  : workspace.brief
+                    ? "Send the current request"
+                    : "Send a sample request"
             }
-            seedName={shoppers[0]?.name ?? "a neighbor"}
+            seedNote={requested || canSeed ? null : (seedPlan.reasons[0] ?? "No bundle fits the current request.")}
             onSeed={sendSampleRequest}
             onOpenShop={openShop}
             onBack={goHome}
