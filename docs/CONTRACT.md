@@ -17,6 +17,32 @@ Imports from @/lib/contracts include Brief, Workspace, Plan, Offer, ShopId, Offe
 
 This file owns the shared names, fixture, arithmetic and transitions. Sebastian publishes src/lib/contracts.ts, src/lib/fixtures.ts and src/lib/bundle.ts. Juan imports those modules directly. Keep pure functions free of browser and provider dependencies.
 
+## Seller integration for the demo
+
+Use the approved shared fixture. The seller logic lives alongside the buyer engine and does not depend on a network call. Keep hidden shop economics out of buyer props. Every amount is integer cents.
+
+```ts
+import { loadReferral, applyReferral } from "@/lib/referrals";
+import { savedLead, scoutPartners, dismissLead } from "@/lib/scout";
+
+// After mount in one browser. Put the whole returned snapshot in React state.
+const initial = loadReferral();
+// In an explicit florist event handler, after the owner confirms the amount
+const edited = applyReferral(initial.workspace, {
+  type: "setGoal", revision: initial.workspace.revision, minContributionCents: 1100,
+});
+// Render edited.seller.summary, edited.seller.item and edited.seller.alternatives.
+// Render edited.warning if storage is unavailable.
+```
+
+1. Import sellerDecision(workspace, today) from @/lib/agent if using your own workspace adapter. It returns action, summary, item, alternatives, requested, canReview, status and revision. Only a pending request is actionable. An approved proposal is never a sale. For a $90 budget and an $11 minimum, the two conditional alternatives are verifying a $1 saving on Petite or asking whether the buyer would choose $96 for Garden. Neither occurs automatically.
+2. POST /api/agent with { action: "goal", workspace, text } to interpret “I need to keep at least $11 per bouquet after expenses.” Show question if event is null. Otherwise show before and after and dispatch event only after confirmation against the same revision. Normal goal controls work without keys. For a local decision use sellerDecision or POST { action: "evaluate", workspace }.
+3. When the florist has eligible stock and no inquiry, action is prospect. Render savedLead(workspace) on return. On a “Find a partner” click await scoutPartners(workspace). It wraps POST /api/agent with action prospect. Show a suggested draft only for state review with a lead. Show lead.excerpt, lead.url, lead.retrievedAt, lead.restriction and lead.note. Show text as plain text. These are businesses offering complementary services. None has requested flowers or agreed to partner.
+4. On dismiss call dismissLead(workspace, lead.host). If true, clear the card. The next explicit search rotates between bakeries and photographers and skips dismissed hosts. No automatic outreach. If saved is false show a storage warning. Treat stale as no result, unavailable as retry, manual or unverified as source links only, no_match or empty as no verified lead. If using your own adapter call cancelScout on edits and resetScout on reset. Ignore in-flight results in the UI after edits or role changes.
+5. For a missing item use discoveryFor and POST /api/discover separately. Its state field is review, empty, manual, partial or unverified. A missing excerpt is null. A source cannot grant an approval.
+
+Use one active demo writer and one profile. Never put a real owner's private details into this simulation. No server database, continuous worker, messages, inventory holds or money movement.
+
 ## Reference data
 
 Fictional Austin shops. USD integer cents throughout. Times are Austin local in America/Chicago. Use YYYY-MM-DD for valid local dates, HH:mm for wall times and UTC ISO timestamps for logs. Tests inject today = 2026-12-12. The fixture pickup is 2026-12-19 at 11:00 in East Austin at the bakery. Both shops allow this window and require two calendar days of notice. The florist agrees to bring the flowers by 10:30. No separate transfer charge, commission or discount. The buyer cap applies to the merchandise subtotal before tax.

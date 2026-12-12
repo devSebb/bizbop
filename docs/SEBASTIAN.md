@@ -11,3 +11,16 @@ Current — S4 and seller actions. Juan is taking the engine lane and Sebastián
 
 | Time CT | Task and tested SHA | Expected case | Rerun and actual evidence | Blocker or next handoff |
 |---|---|---|---|---|
+| Dec 12, 2:05 pm CT | S1–S4 · f0239d2 | Compile core and API routes with merged UI through PR 6 | TypeScript 7.0.2, tsc --noEmit --incremental false, exit 0. First engine commit 200c9dc compiled before the UI merge. Full install hit ENOSPC. Used npm ci --omit=optional --ignore-scripts and an isolated TypeScript 7.0.2 binary | [Draft PR 7](https://github.com/devSebb/bizbop/pull/7) for the UI adapter. No provider, browser, runtime or deployment evidence |
+| Dec 12, 2:07 pm CT | Agent memory · 79a50c8 | Compile dismissal, stale response and reset handlers | Same TypeScript command, exit 0. Read the seller section in CONTRACT.md for integration | All runtime cases open. No tests added or run in this session. Use the existing UI lane for integration |
+
+## Handoff to the experience lane
+
+Fetch the fork branch because the upstream repository reports no push access. Use the immutable code checkpoint below, or a later reviewed checkpoint from the same PR.
+
+```sh
+git fetch https://github.com/j-ber/bizbop.git build/engine
+git merge --no-edit 79a50c8
+```
+
+The UI lane owns the adapter and release. Put the private decision card on the florist screen. Start with the $96 to $88 change. Raise the seller minimum to $11 to see two conditional recovery options. With no request, use the partner search. The engine only runs on app events. No automatic background monitoring is claimed.
