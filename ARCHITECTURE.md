@@ -4,17 +4,31 @@ Next.js App Router, TypeScript, React, plain CSS, Zod and Vitest in one Vercel p
 
 ## Components and data flow
 
+The engine branch adds a seller decision to the existing buyer flow. See the [integration contract](docs/CONTRACT.md) for field names. Only the engine lane is implemented here. UI integration belongs to the experience lane.
+
 | Path | Responsibility |
 |---|---|
 | src/app/page.tsx and src/components | Client workspace with storefront, buyer review, shop preview switch, source panel and pickup summary |
 | src/components/workspace.ts | Load, validate and save demo state, cancel stale requests and dispatch events to the pure module |
 | src/lib/contracts.ts and fixtures.ts | Zod records, TypeScript exports, dated fictional offers and sample buyer request |
 | src/lib/bundle.ts | Enumerate valid pairs, price them, derive status and guard transitions. No model or network calls |
+| src/lib/agent.ts | Evaluate the owner's minimum contribution, compute conditional recovery choices through the same planner and suppress outreach on a declined inquiry |
+| src/lib/referrals.ts and scout.ts | Optional browser adapter for the UI. Persist one workspace, a dated candidate and up to 20 dismissed domains. Invalidate stale replies on edits |
+| src/app/api/agent/route.ts | Evaluate a request, preview a proposed owner goal with Claude, or research a prospective partner when capacity is idle |
+| src/server/prospect.ts | Check current capacity, run one local search and extraction, let Claude select a complementary service, verify a source excerpt and construct a private draft |
 | src/app/api/brief/route.ts | Parse a buyer's words with Claude. Validate structured output and ask for missing facts |
 | src/app/api/discover/route.ts and src/server | Research Austin replacements with Tavily, classify with Claude and retain per-source evidence |
 | tests | Offline Vitest cases using the injected Austin date, synthetic provider responses and the shared fixture |
 
 The buyer confirms parsed fields before matching. The interface derives all prices, terms, decisions and status from the pure engine. Seller summaries use deterministic amounts. Local role switching is a simulation, with no access control or protection of private data. Use fictional inputs.
+
+## Seller prospecting and recovery
+
+On a confirmed edit or request, the local decision engine checks both businesses. It recomputes on reopening a saved workspace. The menu of actions is review, wait, ready, recover, hold or prospect. If a proposal fails, simulate a changed buyer cap or a verified reduction in variable cost. Only alternatives that independently pass the planner may be shown. These simulations cannot persist, grant approval or move stock.
+
+For idle capacity the florist can ask for a partner search. Tavily receives a fixed public Austin category query. Claude sees bounded merchant text and the requested service. A quoted passage must belong to the same extracted page and contain a relevant service term. This supports a possible introduction only. The seller must confirm logistics and costs before quoting. The suggested introduction uses published offer terms and omits private costs. Searches and approvals are never triggered on page load.
+
+The optional scout adapter uses bizbop.austin.scout.v1 alongside the workspace key. Reset clears both through applyReferral. Results expire when the Austin day or revision changes. Only dismissed hosts and the next category survive those changes. Users sharing a browser share this fictional demo data.
 
 ## What live research must change
 
