@@ -1,5 +1,5 @@
 import type { FormEvent } from "react";
-import type { BriefFields } from "@/components/view";
+import type { BriefFields, ParseView } from "@/components/view";
 
 type RequestFormProps = {
   text: string;
@@ -7,9 +7,13 @@ type RequestFormProps = {
   exampleText: string;
   // "Confirm details" once the engine uses them. The preview names what it really does.
   confirmLabel: string;
+  parse: ParseView;
+  // Facts the engine still needs or cannot support, in its own words.
+  problems: string[];
   onText: (text: string) => void;
   onFields: (fields: BriefFields) => void;
   onUseExample: () => void;
+  onParse: () => void;
   onConfirm: () => void;
   onBack: () => void;
 };
@@ -21,9 +25,12 @@ export function RequestForm({
   fields,
   exampleText,
   confirmLabel,
+  parse,
+  problems,
   onText,
   onFields,
   onUseExample,
+  onParse,
   onConfirm,
   onBack,
 }: RequestFormProps) {
@@ -62,6 +69,24 @@ export function RequestForm({
               Use the example
             </button>
           </div>
+
+          {parse.available ? (
+            <div className="parse">
+              <button
+                type="button"
+                className="button button--small"
+                onClick={onParse}
+                disabled={parse.state === "loading" || text.trim() === ""}
+              >
+                {parse.state === "loading" ? "Reading…" : "Fill the details from my words"}
+              </button>
+              <p className={parse.state === "error" ? "parse-status parse-status--error" : "parse-status"} role="status">
+                {parse.state === "loading" ? "Claude is reading your request." : null}
+                {parse.state === "error" ? `${parse.message ?? "That did not work."} You can fill the details in yourself.` : null}
+                {parse.state === "idle" && parse.question ? parse.question : null}
+              </p>
+            </div>
+          ) : null}
         </div>
 
         <fieldset className="details">
@@ -106,7 +131,7 @@ export function RequestForm({
                 onChange={(event) => set("pickupTime", event.target.value)}
               />
             </div>
-            <div className="field field--wide">
+            <div className="field">
               <label htmlFor="brief-area">Area</label>
               <input
                 id="brief-area"
@@ -115,27 +140,49 @@ export function RequestForm({
                 onChange={(event) => set("area", event.target.value)}
               />
             </div>
+            <div className="field">
+              <label htmlFor="brief-fulfillment">How you will get it</label>
+              <select
+                id="brief-fulfillment"
+                value={fields.fulfillment}
+                onChange={(event) => set("fulfillment", event.target.value as BriefFields["fulfillment"])}
+              >
+                <option value="">Choose one</option>
+                <option value="pickup">Pickup at the bakery</option>
+                <option value="delivery">Delivery (not offered here)</option>
+              </select>
+            </div>
           </div>
 
           <div className="checks">
             <label className="check">
               <input
                 type="checkbox"
-                checked={fields.wantsCake}
+                checked={fields.wantsCake === true}
                 onChange={(event) => set("wantsCake", event.target.checked)}
               />
-              <span>Cake</span>
+              <span>Cake{fields.wantsCake === null ? " (not stated, please choose)" : ""}</span>
             </label>
             <label className="check">
               <input
                 type="checkbox"
-                checked={fields.wantsFlowers}
+                checked={fields.wantsFlowers === true}
                 onChange={(event) => set("wantsFlowers", event.target.checked)}
               />
-              <span>Flowers</span>
+              <span>Flowers{fields.wantsFlowers === null ? " (not stated, please choose)" : ""}</span>
             </label>
           </div>
         </fieldset>
+
+        <div role="status">
+          {problems.length > 0 ? (
+            <ul className="problems">
+              {problems.map((problem) => (
+                <li key={problem}>{problem}</li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
 
         <div className="actions">
           <button type="submit" className="button">

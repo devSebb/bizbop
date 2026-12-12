@@ -6,16 +6,17 @@ A buyer asks an Austin bakery for cake and flowers. BizBop brings a neighboring 
 
 ## Status
 
-The screens exist as a labeled preview. The storefront, request form, one-pickup review and shop views render and navigate. They show fixed reference values from the plan because the bundle engine and the Claude and Tavily routes do not exist yet. Nothing is matched, requested or approved. Shops, prices and approvals are fictional. Nothing is ordered, reserved or charged.
+The buyer and shop screens run on the shared engine. A buyer can confirm a request, see the $96 pair, request it, and both shops can approve. Lowering the budget to $90 gives the $88 pair and clears the approvals. Setting bouquet stock to zero shows the gap and the remaining allowance. State is saved in one browser and can be reset. Shops, prices and approvals are fictional. Nothing is ordered, reserved or charged.
 
 | Area | State |
 |---|---|
 | Next.js shell, design tokens, scripts, lockfile | Working. Evidence in [Juan's log](docs/JUAN.md) |
-| Storefront, request form, review layout, Demo roles switch | Preview only, with fixed display values in `src/components/preview.ts` |
-| Unit tests | None yet. `npm test` exits 1 with "No test files found" until the engine lane adds `tests/` |
-| Engine (`src/lib`), API routes (`src/app/api`), provider code (`src/server`) | Not started. Owned by the engine lane |
-| Requests, approvals, budget changes, stock gaps, research panel, saved state | Not started. They need the engine |
-| Deployment | https://bizbop.vercel.app on Vercel project `bizbop`. No provider keys are set there |
+| Engine, fixture, contracts (`src/lib`) | Working. 19 unit tests pass with `npm test` |
+| Storefront, request, review, approvals, budget change, stock gap, saved state, reset | Working in the browser for B01–B04 and B06. Other cases not walked yet |
+| Claude request parsing (`POST /api/brief`) | Wired. Not yet seen working: the first key tried was rejected by the API for not being scoped to a workspace |
+| Tavily research (`POST /api/discover`) | Search and page extraction return real Austin pages. The Claude check of those pages is blocked by the same key problem, so leads show as unverified |
+| Florist goal, seller decision card, partner search (`/api/agent`) | Built in the engine lane. Not connected to a screen |
+| Deployment | https://bizbop.vercel.app on Vercel project `bizbop`. No provider keys are set there, so parsing and research report unavailable on the live site |
 
 ## Decisions on build day
 

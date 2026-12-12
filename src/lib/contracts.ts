@@ -43,6 +43,8 @@ export const workspaceSchema = z.object({
     offers.every(o => o.shopId === (o.id === "cake12" ? "bakery" : "florist"))),
   minContributionCents: count, excludedShopIds: z.array(shop).max(2),
   requestedRevision: count.nullable(),
+  // Optional so old demos still load. A request without captured terms needs fresh review.
+  requestedTerms: z.string().optional(),
   approvals: z.object({ bakery: count.nullable(), florist: count.nullable() }),
   activity: z.array(z.object({
     at: z.iso.datetime(), revision: count, event: z.string().max(30), shopId: shop.nullable(),

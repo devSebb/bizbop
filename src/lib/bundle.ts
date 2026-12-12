@@ -1,4 +1,4 @@
-import { eventSchema, type BundleEvent, type Discovery, type Offer,
+import { briefSchema, eventSchema, offerSchema, type BundleEvent, type Discovery, type Offer,
   type Plan, type ShopId, type Workspace } from "./contracts";
 import { makeDemo } from "./fixtures";
 
@@ -12,8 +12,15 @@ function meetsTerms(o: Offer, w: Workspace) {
     (o.variableCostCents !== null && o.priceCents - o.variableCostCents >= w.minContributionCents));
 }
 
+// A matching revision alone cannot prove a saved pair is still the one requested.
+// Normalize field order so JSON storage and server parsing give the same comparison.
+function requestTerms(w: Workspace, ids: Plan["offerIds"]) {
+  return JSON.stringify([w.revision, ids, briefSchema.parse(w.brief),
+    w.offers.map(o => offerSchema.parse(o)), w.minContributionCents, w.excludedShopIds]);
+}
+
 export function plan(w: Workspace, today: string): Plan {
-  const b = w.brief;
+  const b = briefSchema.safeParse(w.brief).data;
   const base: Plan = { status: "edit", revision: w.revision, offerIds: [], previewOfferIds: [],
     subtotalCents: null, remainingCents: null, reasons: [], gap: null, allowanceCents: null };
   if (!b || !b.wantsCake || !b.wantsFlowers || b.area.trim().toLowerCase() !== "east austin"
@@ -49,11 +56,20 @@ export function plan(w: Workspace, today: string): Plan {
     const total = cake.priceCents + flower.priceCents;
     if (!Number.isSafeInteger(total)) return { ...base, reasons: ["Check the item prices."] };
     if (total > b.budgetCents) continue;
-    const requested = w.requestedRevision === w.revision;
+    const offerIds: Plan["offerIds"] = [cake.id, flower.id];
+    const requested = w.requestedRevision === w.revision &&
+      w.requestedTerms === requestTerms(w, offerIds);
     const approved = w.approvals.bakery === w.revision && w.approvals.florist === w.revision;
+    const reasons = [];
+    if (flower.id === "petite") {
+      const garden = active.find(o => o.id === "garden");
+      if (!garden || !garden.available) reasons.push("Garden is out of stock. Petite is available.");
+      else if (!fits(garden)) reasons.push("Only Petite fits the shared pickup and handoff.");
+      else if (!meetsTerms(garden, w)) reasons.push("Only Petite meets the florist’s terms.");
+      else reasons.push("Petite fits the budget. Garden would exceed it.");
+    }
     return { ...base, status: !requested ? "proposed" : approved ? "ready" : "pending",
-      offerIds: [cake.id, flower.id], subtotalCents: total, remainingCents: b.budgetCents - total,
-      reasons: flower.id === "petite" ? ["Petite fits the budget and shop terms. Garden does not."] : [] };
+      offerIds, subtotalCents: total, remainingCents: b.budgetCents - total, reasons };
   }
   return blocked("budget", "No eligible pair fits the budget.", cake);
 }
@@ -94,7 +110,11 @@ export function transition(w: Workspace, input: BundleEvent, today: string,
     }
     case "request":
       if (current.status !== "proposed") return w;
-      next.requestedRevision = w.revision;
+      // A changed pair on reload must not inherit old approval events, even delayed ones.
+      if (w.requestedRevision !== null) next.revision++;
+      next.approvals = { bakery: null, florist: null };
+      next.requestedRevision = next.revision;
+      next.requestedTerms = requestTerms(next, current.offerIds);
       break;
     case "approve":
       if (current.status !== "pending" || w.approvals[e.shopId] === w.revision) return w;
@@ -108,6 +128,7 @@ export function transition(w: Workspace, input: BundleEvent, today: string,
   if (e.type !== "request" && e.type !== "approve") {
     next.revision++;
     next.requestedRevision = null;
+    delete next.requestedTerms;
     next.approvals = { bakery: null, florist: null };
   }
   const shopId = "shopId" in e ? e.shopId : e.type === "setGoal" ? "florist" : null;
