@@ -210,7 +210,7 @@ export function ShopWorkspace({ view, locked, problem, onApprove, onDecline, onS
       <p className="handoff">{view.responsibility}</p>
 
       <p className="hint">
-        {locked ?? "Only this shop sees its minimum payout."} Demo roles are a simulation in this browser.
+        {locked ?? "Only this shop sees its minimum payout."} Shop views are a simulation in this browser.
       </p>
     </section>
   );

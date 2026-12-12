@@ -15,6 +15,8 @@ import {
   formatTime,
   hostOf,
 } from "@/components/format";
+import { BusinessStart, Landing } from "@/components/landing/Landing";
+import { businesses, shoppers, type Shopper } from "@/components/landing/showcase";
 import { ShopWorkspace } from "@/components/merchant/ShopWorkspace";
 import { DemoRoles } from "@/components/shared/DemoRoles";
 import type { ArtName } from "@/components/shared/illustrations";
@@ -48,6 +50,8 @@ import { austinToday, makeDemo, sampleBrief, shops } from "@/lib/fixtures";
 // chooses which screen is showing, turns engine output into display text, and sends events.
 
 type BuyerStep = "storefront" | "request" | "result";
+// home: the landing page. business: the shop picker. app: the shopper and shop screens.
+type View = "home" | "business" | "app";
 
 const artFor: Record<string, ArtName> = { cake12: "cake", garden: "garden", petite: "petite" };
 const HANDOFF_BY = "10:30 am";
@@ -239,10 +243,10 @@ function shopView(workspace: Workspace, current: Plan, shop: ShopId): ShopView {
     "No request is waiting on this shop. When a buyer asks for the bundle, the proposal appears here for you to approve or decline.";
   if (declined) {
     headline = "You declined this request";
-    detail = "Your items stay out of this buyer's proposals until the demo is reset.";
+    detail = "Your items stay out of this buyer's proposals until you start over.";
   } else if (mine && current.status === "ready") {
     headline = "Both shops approved this version";
-    detail = "Demo only. No order was placed and no stock was reserved.";
+    detail = "Simulation only. No order was placed and no stock was reserved.";
   } else if (mine && decided) {
     headline = "You approved this version";
     detail = `Waiting for ${shops[partner]}.`;
@@ -300,6 +304,7 @@ export function Experience() {
   const [persistent, setPersistent] = useState(true);
   const [recovered, setRecovered] = useState(false);
 
+  const [view, setView] = useState<View>("home");
   const [role, setRole] = useState<Role>("buyer");
   const [step, setStep] = useState<BuyerStep>("storefront");
   const [cakeOnly, setCakeOnly] = useState(false);
@@ -316,7 +321,7 @@ export function Experience() {
   const query = useMemo(() => discoveryFor(workspace, today), [workspace, today]);
 
   const main = useRef<HTMLElement>(null);
-  const shownScreen = useRef("storefront");
+  const shownScreen = useRef("home");
   const parseCall = useRef<AbortController | null>(null);
   const researchCall = useRef<AbortController | null>(null);
 
@@ -335,8 +340,23 @@ export function Experience() {
         setStep("result");
       }
     }
+    // Deep links: /#shop, /#business, /#bakery and /#florist open that part directly.
+    const hash = window.location.hash.slice(1);
+    if (hash === "shop") setView("app");
+    else if (hash === "business") setView("business");
+    else if (hash === "bakery" || hash === "florist") {
+      setRole(hash);
+      setView("app");
+    }
     setLoaded(true);
   }, []);
+
+  // Keep the address in step with the screen so a reload or a shared link lands in the same place.
+  useEffect(() => {
+    if (!loaded) return;
+    const hash = view === "home" ? "" : view === "business" ? "#business" : role === "buyer" ? "#shop" : `#${role}`;
+    window.history.replaceState(null, "", hash || window.location.pathname + window.location.search);
+  }, [loaded, view, role]);
 
   useEffect(() => {
     if (!loaded) return;
@@ -481,7 +501,7 @@ export function Experience() {
   };
 
   const reset = () => {
-    if (!window.confirm("Reset the demo? This clears the request, both decisions and the history in this browser.")) {
+    if (!window.confirm("Start over? This clears the request, both decisions and the history in this browser.")) {
       return;
     }
     parseCall.current?.abort();
@@ -498,6 +518,7 @@ export function Experience() {
     setRecovered(false);
     setRole("buyer");
     setStep("storefront");
+    setView("home");
   };
 
   const go = (next: BuyerStep) => {
@@ -506,12 +527,69 @@ export function Experience() {
     setStep(next);
   };
 
+  const goHome = () => {
+    cancelParse();
+    setView("home");
+  };
+
+  // The shopper path: the storefront, or the request already in progress.
+  const startBuying = () => {
+    cancelParse();
+    setCakeOnly(false);
+    setRole("buyer");
+    if (workspace.brief === null && step === "result") setStep("storefront");
+    setView("app");
+  };
+
+  const openShop = (shop: ShopId) => {
+    cancelParse();
+    setRole(shop);
+    setView("app");
+  };
+
+  // A sample shopper only fills in the request. The shopper still confirms it.
+  const shopAs = (shopper: Shopper) => {
+    cancelParse();
+    const brief = shopper.brief(example);
+    setText(exampleTextFor(brief));
+    setFields(fieldsFromBrief(brief));
+    setFormProblems([]);
+    setCakeOnly(false);
+    setRole("buyer");
+    setStep("request");
+    setView("app");
+  };
+
+  // Gives the shops something to review: the sample request, confirmed and sent to both.
+  const sendSampleRequest = () => {
+    setWorkspace((before) => {
+      const confirmed = transition(before, { type: "confirm", brief: example }, today);
+      return transition(confirmed, { type: "request", revision: confirmed.revision }, today);
+    });
+    setFields(fieldsFromBrief(example));
+    setStep("result");
+  };
+
   const cake = workspace.offers.find((offer) => offer.id === "cake12");
   const review = reviewView(workspace, current);
   // A confirmed request the engine cannot plan for goes back to the form with its reasons.
   const needsEdit = step === "result" && current.status === "edit";
   const showForm = step === "request" || needsEdit;
-  const screen = role !== "buyer" ? "shop" : step === "storefront" ? "storefront" : showForm ? "form" : review ? "review" : "gap";
+  const screen =
+    view !== "app" ? view : role !== "buyer" ? "shop" : step === "storefront" ? "storefront" : showForm ? "form" : review ? "review" : "gap";
+  const inApp = view === "app";
+  const asBuyer = inApp && role === "buyer";
+  const requested = current.status === "pending" || current.status === "ready";
+  const waitingFor = (shop: ShopId) =>
+    workspace.excludedShopIds.includes(shop)
+      ? "You declined the last request"
+      : current.status === "ready"
+        ? "Approved by both shops"
+        : current.status === "pending"
+          ? workspace.approvals[shop] === workspace.revision
+            ? "You approved. Waiting on your neighbor"
+            : "1 request waiting for your answer"
+          : "No requests yet";
 
   // Move focus to the new heading whenever the buyer's screen changes, including a form
   // that turns into a review or a review that turns into a gap. Role changes leave focus
@@ -519,22 +597,88 @@ export function Experience() {
   useEffect(() => {
     const before = shownScreen.current;
     shownScreen.current = screen;
-    if (before === screen || before === "shop" || screen === "shop") return;
-    main.current?.querySelector<HTMLElement>("h1")?.focus();
+    if (before === screen) return;
+    // The landing page is long. Every new screen starts at its top.
+    if (before === "home" || screen === "home" || before === "business" || screen === "business") window.scrollTo(0, 0);
+    if (before === "shop" || screen === "shop") return;
+    main.current?.querySelector<HTMLElement>("h1")?.focus({ preventScroll: true });
   }, [screen]);
 
   return (
     <div className="shell">
       <header className="masthead">
         <div className="masthead-brand">
-          <p className="wordmark">BizBop</p>
+          <button type="button" className="wordmark wordmark-button" onClick={goHome} aria-label="BizBop home">
+            BizBop
+          </button>
           <p className="masthead-tagline">Shop the neighborhood. Pick up once.</p>
         </div>
-        <DemoRoles role={role} onChange={setRole} />
+        {inApp ? (
+          <DemoRoles role={role} onChange={setRole} />
+        ) : (
+          <nav className="masthead-nav" aria-label="Main">
+            {view === "home" ? (
+              <>
+                <a href="#how">How it works</a>
+                <a href="#try">Sample shoppers</a>
+                <a href="#shops">Shops</a>
+              </>
+            ) : null}
+            <button type="button" className="nav-link" onClick={() => setView("business")}>
+              For businesses
+            </button>
+            <button type="button" className="button button--small" onClick={startBuying}>
+              {workspace.brief ? "Continue request" : "Start shopping"}
+            </button>
+          </nav>
+        )}
       </header>
 
-      <main id="main" ref={main} className="stage">
-        {role === "buyer" && step === "storefront" ? (
+      <main id="main" ref={main} className={`stage${inApp ? "" : " stage--top"}`}>
+        {view === "home" ? (
+          <Landing
+            items={offersFor(workspace, "buyer").map(itemView)}
+            pickup={`${shops.bakery}, ${formatTime(example.pickupTime)}`}
+            resume={workspace.brief !== null}
+            shoppers={shoppers.map(({ id, name, initials, story, outcome, brief }) => ({
+              id,
+              name,
+              initials,
+              story,
+              outcome,
+              ask: exampleTextFor(brief(example)),
+            }))}
+            businesses={businesses}
+            onBuy={startBuying}
+            onSell={() => setView("business")}
+            onShopAs={(id) => {
+              const shopper = shoppers.find((candidate) => candidate.id === id);
+              if (shopper) shopAs(shopper);
+            }}
+            onOpenShop={openShop}
+          />
+        ) : null}
+
+        {view === "business" ? (
+          <BusinessStart
+            businesses={businesses}
+            waiting={{ bakery: waitingFor("bakery"), florist: waitingFor("florist") }}
+            canSeed={!requested && workspace.excludedShopIds.length === 0}
+            seedLabel={
+              requested
+                ? "A request is already waiting"
+                : workspace.excludedShopIds.length > 0
+                  ? "Start over to send another"
+                  : "Send a sample request"
+            }
+            seedName={shoppers[0]?.name ?? "a neighbor"}
+            onSeed={sendSampleRequest}
+            onOpenShop={openShop}
+            onBack={goHome}
+          />
+        ) : null}
+
+        {asBuyer && step === "storefront" ? (
           <Storefront
             shop={shops.bakery}
             area={AREA}
@@ -547,7 +691,7 @@ export function Experience() {
           />
         ) : null}
 
-        {role === "buyer" && showForm ? (
+        {asBuyer && showForm ? (
           <RequestForm
             text={text}
             fields={fields}
@@ -575,7 +719,7 @@ export function Experience() {
           />
         ) : null}
 
-        {role === "buyer" && step === "result" && review ? (
+        {asBuyer && step === "result" && review ? (
           <BundleReview
             view={review}
             notice={null}
@@ -587,7 +731,7 @@ export function Experience() {
           />
         ) : null}
 
-        {role === "buyer" && step === "result" && current.status === "blocked" ? (
+        {asBuyer && step === "result" && current.status === "blocked" ? (
           <GapPanel
             view={gapView(workspace, current, query !== null)}
             research={research}
@@ -596,7 +740,7 @@ export function Experience() {
           />
         ) : null}
 
-        {role !== "buyer" ? (
+        {inApp && role !== "buyer" ? (
           <ShopWorkspace
             key={role}
             view={shopView(workspace, current, role)}
@@ -611,16 +755,16 @@ export function Experience() {
 
       <footer className="site-footer">
         <div>
-          <p className="demo-note">
-            <strong>Demo · No order placed.</strong> Shops, prices and approvals are fictional.
+          <p className="fine-print">
+            <strong>No order placed.</strong> Shops, shoppers, prices and approvals here are fictional samples.
           </p>
-          <p className="demo-note" role="status">
-            {!persistent ? "Session only: this browser is not saving the demo, so a reload starts over. " : ""}
-            {recovered ? "Saved demo data could not be read and was replaced with a fresh start." : ""}
+          <p className="fine-print" role="status">
+            {!persistent ? "Session only: this browser is not saving your progress, so a reload starts over. " : ""}
+            {recovered ? "Saved data could not be read and was replaced with a fresh start." : ""}
           </p>
         </div>
         <button type="button" className="button button--quiet button--small" onClick={reset}>
-          Reset demo
+          Start over
         </button>
       </footer>
     </div>
