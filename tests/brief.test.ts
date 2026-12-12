@@ -59,3 +59,17 @@ test("B14: malformed output yields a manual fallback without exposing the respon
   expect(res.status).toBe(503);
   expect(await res.json()).toEqual({ error: "unavailable", message: expect.stringMatching(/manual/i) });
 });
+
+test("B14: a 10 second Claude timeout returns 504 without retrying", async () => {
+  const deadline = new AbortController();
+  const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValueOnce(deadline.signal);
+  network.mockImplementationOnce(async () => {
+    deadline.abort();
+    throw new Error("request aborted");
+  });
+  const res = await POST(post({ today, text }));
+  expect(timeout).toHaveBeenCalledWith(10000);
+  expect(res.status).toBe(504);
+  expect(await res.json()).toEqual({ error: "timeout", message: expect.any(String) });
+  expect(network).toHaveBeenCalledOnce();
+});
